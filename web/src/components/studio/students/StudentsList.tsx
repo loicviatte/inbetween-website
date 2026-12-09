@@ -50,7 +50,7 @@ export function StudentsList({
       if (q && !s.full_name.toLowerCase().includes(q)) return false;
       if (status !== "all") {
         const [min, max] = STATUS_RANGE[status];
-        if (s.readiness < min || s.readiness >= max) return false;
+        if (s.readiness === null || s.readiness < min || s.readiness >= max) return false;
       }
       return true;
     });
@@ -76,7 +76,7 @@ export function StudentsList({
             <span className="flex min-w-0 flex-col">
               <span className="s-cell-name s-truncate">{s.full_name}</span>
               <span className="s-cell-sub s-truncate">
-                {STYLE_LABEL[s.style]} · {s.level}
+                {STYLE_LABEL[s.style]}{s.level ? ` · ${s.level}` : ""}
               </span>
             </span>
           </span>

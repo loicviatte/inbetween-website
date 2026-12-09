@@ -55,6 +55,7 @@ export function StudentDetailView({ student, asOf, month }: { student: StudentDe
   const s = student;
   const p = pronounForms(s.pronouns);
   const coach = firstName(s.coach_name);
+  const who = firstName(s.full_name);
   const status = readinessStatus(s.readiness);
   const prev = previousMonthLong(month);
   const summary = trendSummary(s.trend);
@@ -63,11 +64,13 @@ export function StudentDetailView({ student, asOf, month }: { student: StudentDe
   const daysAgo = s.last_practice_at ? Math.round((Date.parse(asOf.slice(0, 10)) - Date.parse(s.last_practice_at)) / 86_400_000) : null;
 
   const why =
-    s.skipped_lessons > 0
+    s.readiness === null
+      ? `${who} has no lesson to work on yet. Numbers appear after ${p.possessive} next lesson with ${coach}.`
+      : s.skipped_lessons > 0
       ? `${p.Subject} skipped ${p.possessive} last ${s.skipped_lessons === 1 ? "lesson" : `${s.skipped_lessons} lessons`}. A word from ${coach} usually lands best.`
       : status === "behind"
-        ? `${p.Subject} is under ${READINESS.on_track_min}% this month. A word from ${coach} usually lands best.`
-        : `${p.Subject} is ${status === "ready" ? "ready" : "on track"}. A short word of encouragement from ${coach} keeps it going.`;
+        ? `${who} is under ${READINESS.on_track_min}% this month. A word from ${coach} usually lands best.`
+        : `${who} is ${status === "ready" ? "ready" : "on track"}. A short word of encouragement from ${coach} keeps it going.`;
 
   return (
     <>
@@ -75,7 +78,7 @@ export function StudentDetailView({ student, asOf, month }: { student: StudentDe
       <DetailHeader
         name={s.full_name}
         facts={[
-          `${s.level} ${STYLE_LABEL[s.style]}`,
+          [s.level, STYLE_LABEL[s.style]].filter(Boolean).join(" "),
           <span key="c">
             Coach{" "}
             <Link href={`${STUDIO_BASE}/coaches/${s.coach_id}`} className="font-semibold text-white hover:underline">

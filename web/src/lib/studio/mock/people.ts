@@ -274,7 +274,10 @@ function daysBefore(n: number): string {
 
 const studentId = (i: number) => `d1000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`;
 
-export const BELLINI_STUDENTS: NamedStudentRow[] = RAW.map(([name, coach, level, readiness, lessons, practice, lessonDay], i) => ({
+/** Demo students always have a readiness and a level. */
+export type DemoStudentRow = NamedStudentRow & { readiness: number; level: string };
+
+export const BELLINI_STUDENTS: DemoStudentRow[] = RAW.map(([name, coach, level, readiness, lessons, practice, lessonDay], i) => ({
   kind: "named",
   id: studentId(i),
   full_name: name,

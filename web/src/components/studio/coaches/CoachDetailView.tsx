@@ -70,7 +70,7 @@ export function CoachDetailView({
   const t1 = c.trend[c.trend.length - 1];
   const sinceFirst = t0?.value != null && t1?.value != null ? t1.value - t0.value : null;
   const maxTimes = Math.max(1, ...c.most_corrected.map((t) => t.times));
-  const lowestFirst = [...c.students].sort((a, b) => a.readiness - b.readiness);
+  const lowestFirst = [...c.students].sort((a, b) => (a.readiness ?? 101) - (b.readiness ?? 101));
 
   const columns: Column<NamedStudentRow>[] = [
     {
@@ -84,7 +84,7 @@ export function CoachDetailView({
         </span>
       ),
     },
-    { id: "level", header: "Level", width: "16%", muted: true, cell: (s) => <span className="s-truncate block">{s.level}</span> },
+    { id: "level", header: "Level", width: "16%", muted: true, cell: (s) => <span className="s-truncate block">{s.level ?? "—"}</span> },
     { id: "readiness", header: "Readiness", width: "27%", cell: (s) => <ReadinessBar value={s.readiness} showStatus /> },
     { id: "lessons", header: `Lessons in ${monthLong(month).slice(0, 3)}`, width: "128px", align: "right", cell: (s) => s.lesson_count },
     {

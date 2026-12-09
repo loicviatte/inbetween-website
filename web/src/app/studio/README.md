@@ -44,6 +44,11 @@ L'aide (DST-Help) et le menu du compte (DST-Account) s'ouvrent par-dessus n'impo
 
 ## Brancher les vraies données
 
+**Phase 1 branchée** (migration `20261210b_studio_dashboard.sql` dans `inbetween-app`) : connexion (`/studio/signin`, `/studio/signup`, `/studio/auth/callback`), création du studio, invitations de coachs, profil, Overview, Coaches, Students et les fiches. Une personne connectée et membre d'un studio voit ses vraies données ; sinon `/studio` renvoie vers la connexion, sauf si un lien démo (`?demo=…`) a été ouvert. Notifications, Insights, Competitions, Ask et le paiement restent en démo (vides ou exemples étiquetés pour un studio réel).
+
+Variable d'environnement en plus : `NEXT_PUBLIC_SUPABASE_ANON_KEY` (la clé publique anon, la même que l'app). La clé service role n'est jamais utilisée par le dashboard.
+
+
 1. Dans `data.ts`, remplace le corps de chaque fonction. Garde sa signature et son commentaire `// data: aggregate | personal | sensitive`. Ce niveau décidera des règles d'accès et du consentement.
 2. Les vues reçoivent déjà des objets typés. Elles ne lisent jamais les mocks.
 3. Supprime ensuite `mock/`, `scenario.ts`, `getDemoScenario()` et la partie démo de `src/proxy.ts`.

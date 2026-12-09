@@ -4,6 +4,13 @@
 // returns (AGENTS.md rule 4).
 //
 // Server only: views call these from Server Components and pass the results down.
+//
+// LIVE vs DEMO (src/lib/studio/live.ts): a signed-in studio member gets the studio's
+// own numbers from the studio_dashboard_* functions in Supabase (inbetween-app
+// migration 20261210b), which check membership and apply each coach's choice.
+// Anyone else sees the demo. Phase 1 wires the studio, coaches, students, overview
+// and set-up; notifications, insights, competitions and Ask stay demo-only and come
+// back empty (or as the clearly-labelled example) for a live studio.
 
 import { MOCK_LATENCY_MS, READINESS } from "./constants";
 import {
@@ -31,6 +38,7 @@ import {
 import { ASK_SUGGESTIONS, BELLINI_OVERVIEW, KINGSWAY_ONBOARDING } from "./mock/overview";
 import { ASK, COMPETITIONS, CURRENT_CHAT, EXAMPLE_CHAT, INSIGHTS_MONTH, INSIGHTS_NEXT } from "./mock/pro";
 import { getScenario, isSpendUnset } from "./scenario";
+import { getLive, rpc, type LiveSession } from "./live";
 import type {
   AskContext,
   Chat,
@@ -54,6 +62,22 @@ import type {
   StudentRow,
 } from "./types";
 
+type LiveStudio = LiveSession & { studioId: string };
+
+/** The live session with a studio, or null (demo, or signed in before set-up). */
+async function liveStudio(): Promise<LiveStudio | null> {
+  const live = await getLive();
+  return live?.studioId ? (live as LiveStudio) : null;
+}
+
+/** First day of this month and today, London time. */
+function londonDates(): { month: string; today: string } {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(new Date());
+  return { month: `${today.slice(0, 7)}-01`, today };
+}
+
+const DANCE_STYLES = ["latin", "ballroom", "ten_dance"] as const;
+
 async function mock<T>(value: T): Promise<T> {
   if (MOCK_LATENCY_MS > 0) await new Promise((r) => setTimeout(r, MOCK_LATENCY_MS));
   // Copy so a view can never mutate the fixtures.
@@ -63,12 +87,35 @@ async function mock<T>(value: T): Promise<T> {
 // data: aggregate
 /** Which demo scenario is active (free, pro or new). Demo only, removed when wired. */
 export async function getDemoScenario(): Promise<DemoScenario> {
+  if (await getLive()) return "free";
   return getScenario();
 }
 
 // data: personal
 /** The studio, its owner and manager (names and emails). */
 export async function getStudio(): Promise<Studio> {
+  const live = await getLive();
+  if (live) {
+    const { month, today } = londonDates();
+    if (!live.studioId) {
+      // Signed in, studio not created yet (set-up step 1).
+      return {
+        id: "", name: "", code: "", city: "", address: "", styles: [], class_tags: [],
+        owner: { id: live.userId, full_name: "", email: live.email, role: "owner" },
+        manager: null, month, as_of: today, avg_spend_per_student_gbp: null,
+      };
+    }
+    const row = await rpc<Omit<Studio, "month" | "as_of" | "styles"> & { styles: string[] }>(
+      live, "studio_dashboard_studio", { p_studio: live.studioId },
+    );
+    return {
+      ...row,
+      styles: row.styles.filter((x): x is Studio["styles"][number] => (DANCE_STYLES as readonly string[]).includes(x)),
+      avg_spend_per_student_gbp: row.avg_spend_per_student_gbp === null ? null : Number(row.avg_spend_per_student_gbp),
+      month,
+      as_of: today,
+    };
+  }
   const scenario = await getScenario();
   if (scenario === "new") return mock(KINGSWAY);
   return mock((await isSpendUnset()) ? { ...BELLINI, avg_spend_per_student_gbp: null } : BELLINI);
@@ -77,6 +124,11 @@ export async function getStudio(): Promise<Studio> {
 // data: aggregate
 /** The studio's plan and trial state. */
 export async function getPlan(): Promise<PlanState> {
+  if (await getLive()) {
+    // Billing is phase 3: every live studio is on Studio Free for now.
+    const stats = await getStudentStats();
+    return { tier: "studio_free", trial_ends_at: null, trial_days_left: null, active_students: stats.total };
+  }
   const scenario = await getScenario();
   return mock(scenario === "pro" ? PLAN_PRO_TRIAL : scenario === "new" ? PLAN_NEW : PLAN_FREE);
 }
@@ -84,6 +136,9 @@ export async function getPlan(): Promise<PlanState> {
 // data: personal
 /** One row per coach. Private coaches come back as counts only. */
 export async function getCoaches(): Promise<CoachRow[]> {
+  const live = await liveStudio();
+  if (live) return rpc<CoachRow[]>(live, "studio_dashboard_coaches", { p_studio: live.studioId });
+  if (await getLive()) return [];
   const scenario = await getScenario();
   return mock(scenario === "new" ? [] : BELLINI_COACHES);
 }
@@ -94,6 +149,9 @@ export async function getCoaches(): Promise<CoachRow[]> {
  * plus one counted line per private coach (no names, no per-student numbers).
  */
 export async function getStudents(): Promise<StudentRow[]> {
+  const live = await liveStudio();
+  if (live) return rpc<StudentRow[]>(live, "studio_dashboard_students", { p_studio: live.studioId });
+  if (await getLive()) return [];
   const scenario = await getScenario();
   if (scenario === "new") return mock([]);
   const groups: StudentRow[] = PRIVATE_GROUPS.map((g) => {
@@ -110,6 +168,12 @@ export async function getStudents(): Promise<StudentRow[]> {
  * of a private coach, who have no id the studio can see.
  */
 export async function getStudent(id: string): Promise<StudentDetail | null> {
+  const live = await liveStudio();
+  if (live) {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+    return rpc<StudentDetail | null>(live, "studio_dashboard_student", { p_studio: live.studioId, p_student: id });
+  }
+  if (await getLive()) return null;
   const scenario = await getScenario();
   return mock(scenario === "new" ? null : studentDetail(id));
 }
@@ -120,6 +184,12 @@ export async function getStudent(id: string): Promise<StudentDetail | null> {
  * most corrected topics and competition couples. A private coach comes with totals only.
  */
 export async function getCoach(id: string): Promise<CoachDetail | null> {
+  const live = await liveStudio();
+  if (live) {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+    return rpc<CoachDetail | null>(live, "studio_dashboard_coach", { p_studio: live.studioId, p_coach: id });
+  }
+  if (await getLive()) return null;
   const scenario = await getScenario();
   if (scenario === "new") return mock(null);
   const row = BELLINI_COACHES.find((c) => c.id === id);
@@ -148,6 +218,9 @@ export async function getCoach(id: string): Promise<CoachDetail | null> {
 // data: personal
 /** Coaches invited by email who have not joined yet. */
 export async function getPendingInvites(): Promise<PendingCoachInvite[]> {
+  const live = await liveStudio();
+  if (live) return rpc<PendingCoachInvite[]>(live, "studio_dashboard_pending_invites", { p_studio: live.studioId });
+  if (await getLive()) return [];
   const scenario = await getScenario();
   return mock(scenario === "new" ? [] : PENDING_INVITES);
 }
@@ -155,6 +228,7 @@ export async function getPendingInvites(): Promise<PendingCoachInvite[]> {
 // data: personal
 /** Notifications for the studio owner. Titles can mention students' practice. */
 export async function getNotifications(): Promise<StudioNotification[]> {
+  if (await getLive()) return []; // phase 2
   const scenario = await getScenario();
   return mock(scenario === "new" ? [] : BELLINI_NOTIFICATIONS);
 }
@@ -167,6 +241,13 @@ export async function getNotifications(): Promise<StudioNotification[]> {
  */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function getOverview(period: Period = "month"): Promise<Overview | null> {
+  const live = await liveStudio();
+  if (live) {
+    // The overview opens after the set-up's first lessons (onboarding milestones).
+    if (await getOnboarding()) return null;
+    return rpc<Overview | null>(live, "studio_dashboard_overview", { p_studio: live.studioId });
+  }
+  if (await getLive()) return null;
   const scenario = await getScenario();
   return mock(scenario === "new" ? null : BELLINI_OVERVIEW);
 }
@@ -177,6 +258,14 @@ export async function getOverview(period: Period = "month"): Promise<Overview | 
  * (names, invite dates), students joined. Null once the studio is established.
  */
 export async function getOnboarding(): Promise<Onboarding | null> {
+  const live = await liveStudio();
+  if (live) {
+    const o = await rpc<Onboarding>(live, "studio_dashboard_onboarding", { p_studio: live.studioId });
+    return o.lessons_recorded < o.lessons_needed ? o : null;
+  }
+  if (await getLive()) {
+    return { lessons_recorded: 0, lessons_needed: 3, coaches: [], coaches_planned: 0, students_joined: 0, privacy_reviewed: false };
+  }
   const scenario = await getScenario();
   return mock(scenario === "new" ? KINGSWAY_ONBOARDING : null);
 }
@@ -191,6 +280,9 @@ export async function getAskSuggestions(): Promise<string[]> {
 // data: aggregate
 /** How many students the studio has, by status. Private coaches count here, by number only. */
 export async function getStudentStats(): Promise<StudentStats> {
+  const live = await liveStudio();
+  if (live) return rpc<StudentStats>(live, "studio_dashboard_student_stats", { p_studio: live.studioId });
+  if (await getLive()) return { total: 0, named: 0, private: 0, ready: 0, on_track: 0, behind: 0 };
   const scenario = await getScenario();
   if (scenario === "new") return mock({ total: 0, named: 0, private: 0, ready: 0, on_track: 0, behind: 0 });
   const named = BELLINI_STUDENTS.length;
@@ -216,6 +308,14 @@ export async function getStudentStats(): Promise<StudentStats> {
 export async function getInsights(tab: "next"): Promise<InsightsNext>;
 export async function getInsights(tab: "month"): Promise<InsightsMonth>;
 export async function getInsights(tab: "next" | "month"): Promise<Insights> {
+  if (tab === "next" && (await getLive())) {
+    // Phase 2. Empty, so a live studio never sees the demo's people as its own.
+    return {
+      tab: "next", follow_up_days: 14, attended_sessions: 0, classes: [],
+      people: { no_practice: [], corrections_returning: [], fewer_lessons: [] },
+      returning: { styles: [], categories: [], values: [], top: null },
+    };
+  }
   if (tab === "next") return mock(INSIGHTS_NEXT);
   const studio = await getStudio();
   const spend = studio.avg_spend_per_student_gbp;
@@ -227,7 +327,8 @@ export async function getInsights(tab: "next" | "month"): Promise<Insights> {
  * Competitions: next event, entered couples with readiness and focus (minors included;
  * a private coach's couples are counted only), finals history, upcoming events.
  */
-export async function getCompetitions(): Promise<Competitions> {
+export async function getCompetitions(): Promise<Competitions | null> {
+  if (await getLive()) return null; // phase 3
   return mock(COMPETITIONS);
 }
 
@@ -251,6 +352,11 @@ export async function getAskContext(): Promise<AskContext> {
 // data: personal
 /** The owner's notification settings: email address, email topics, phone pushes. */
 export async function getNotificationPrefs(): Promise<NotificationPrefs> {
+  const live = await getLive();
+  if (live) {
+    // Phase 2 stores these. Until then: defaults, sent to the signed-in owner.
+    return { ...structuredClone(BELLINI_NOTIFICATION_PREFS), email_to: live.email };
+  }
   const studio = await getStudio();
   return mock({ ...BELLINI_NOTIFICATION_PREFS, email_to: studio.owner.email });
 }

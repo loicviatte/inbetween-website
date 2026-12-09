@@ -76,7 +76,8 @@ interface CoachRowBase {
   readiness_delta_pts: number | null;
   /** Average readiness of the coach's students, 0–100. An aggregate, allowed for private coaches. */
   avg_readiness: number | null;
-  behind_count: number;
+  /** Null for a private coach with fewer than 3 students. */
+  behind_count: number | null;
 }
 
 export interface SharingCoachRow extends CoachRowBase {
@@ -99,11 +100,12 @@ export interface NamedStudentRow {
   id: Uuid;
   full_name: string;
   style: DanceStyle;
-  level: string;
+  /** Not recorded yet in the app: null for live studios. */
+  level: string | null;
   coach_id: Uuid;
   coach_name: string;
-  /** 0–100 */
-  readiness: number;
+  /** 0–100. Null while the student has no released lesson to work on. */
+  readiness: number | null;
   /** Lessons this month. */
   lesson_count: number;
   last_lesson_at: IsoDate | null;
@@ -118,7 +120,8 @@ export interface PrivateStudentGroupRow {
   coach_name: string;
   coach_styles: DanceStyle[];
   student_count: number;
-  behind_count: number;
+  /** Null when the coach has fewer than 3 students, so nobody can be recognised. */
+  behind_count: number | null;
   lesson_count: number;
 }
 
@@ -184,8 +187,8 @@ export interface PracticeHeatmap {
 
 export interface Overview {
   month: IsoDate;
-  /** Average readiness of all students, 0–100. */
-  readiness: number;
+  /** Average readiness of all students, 0–100. Null with fewer than 3 students to average. */
+  readiness: number | null;
   /** Points versus the previous month. Null when there is no previous month. */
   readiness_delta_pts: number | null;
   students_total: number;
@@ -259,7 +262,7 @@ export interface SharingCoachDetail extends SharingCoachRow {
   ready_count: number;
   corrections_fixed: number;
   corrections_given: number;
-  studio_readiness: number;
+  studio_readiness: number | null;
   studio_corrections_pct: number;
   trend: TrendPoint[];
   studio_trend: TrendPoint[];
@@ -272,7 +275,7 @@ export interface SharingCoachDetail extends SharingCoachRow {
 
 /** A private coach: totals only, never people, never lesson content or dates. */
 export interface PrivateCoachDetail extends PrivateCoachRow {
-  studio_readiness: number;
+  studio_readiness: number | null;
   next_event: CompetitionEvent | null;
   /** Couples this coach entered for next_event. Counted, never named. */
   couples_entered: number;

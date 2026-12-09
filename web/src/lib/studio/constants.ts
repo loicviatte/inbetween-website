@@ -20,7 +20,8 @@ export const PREMIUM_CALCULATOR = { min: 1, max: 5000 } as const;
 /** Ready ≥ 70 %, On track 60–69 %, Behind < 60 %. */
 export const READINESS = { ready_min: 70, on_track_min: 60 } as const;
 
-export function readinessStatus(value: number): ReadinessStatus {
+export function readinessStatus(value: number | null): ReadinessStatus {
+  if (value === null) return "behind";
   if (value >= READINESS.ready_min) return "ready";
   if (value >= READINESS.on_track_min) return "on_track";
   return "behind";

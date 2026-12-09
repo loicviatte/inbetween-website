@@ -23,8 +23,8 @@ export default async function PlansPage() {
         lessons: overview?.lesson_count ?? 0,
         classThemes: next.classes.filter((c) => c.next_class !== null).length,
         toFollowUp: count(next.people.no_practice) + count(next.people.corrections_returning) + count(next.people.fewer_lessons),
-        couples: comps.next_event.couples_entered,
-        nextEvent: comps.next_event.name,
+        couples: comps?.next_event.couples_entered ?? 0,
+        nextEvent: comps?.next_event.name ?? "",
       }}
     />
   );

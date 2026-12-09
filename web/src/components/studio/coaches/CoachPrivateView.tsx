@@ -134,7 +134,7 @@ export function CoachPrivateView({
           </div>
           <div className="s-block mt-auto flex flex-wrap items-center justify-between gap-4" style={{ marginTop: 20 }}>
             <p className="min-w-0 flex-1 text-[13.5px] text-[var(--s-text-3)]" style={{ minWidth: 260 }}>
-              <strong className="font-semibold text-white">{first} decides.</strong> {p.Subject} gets one request in {p.possessive} app; if{" "}
+              <strong className="font-semibold text-white">{first} decides.</strong> {p.subject === "they" ? "They get" : `${p.Subject} gets`} one request in {p.possessive} app; if{" "}
               {p.subject} says no, nothing changes.
             </p>
             <Button variant="outline" icon={<Send size={15} aria-hidden />} onClick={() => studioActions.requestCoachSharing(c.id)}>

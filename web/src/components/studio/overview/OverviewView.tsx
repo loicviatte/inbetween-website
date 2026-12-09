@@ -73,15 +73,15 @@ export function OverviewView({
           href={`${STUDIO_BASE}/students`}
           className="s-card s-card--warm flex flex-col items-center overflow-hidden"
           style={{ padding: 0 }}
-          aria-label={`Studio readiness ${o.readiness} percent${deltaLabel}`}
+          aria-label={o.readiness === null ? "Studio readiness: not enough students yet" : `Studio readiness ${o.readiness} percent${deltaLabel}`}
         >
           <div className="mt-3.5 w-full">
-            <ArcGauge value={o.readiness} id="ov-gauge" />
+            <ArcGauge value={o.readiness ?? 0} id="ov-gauge" />
           </div>
           <span className="absolute inset-x-0 top-24 flex flex-col items-center">
             <span className="relative inline-block -translate-x-0.5">
-              <span className="s-num text-[76px] leading-[78px] tracking-[-3px] text-white">{o.readiness}</span>
-              <span className="absolute left-full top-2 ml-1.5 text-[24px] text-[var(--s-text-2)]">%</span>
+              <span className="s-num text-[76px] leading-[78px] tracking-[-3px] text-white">{o.readiness ?? "—"}</span>
+              {o.readiness !== null ? <span className="absolute left-full top-2 ml-1.5 text-[24px] text-[var(--s-text-2)]">%</span> : null}
             </span>
             <span className="mt-1.5 text-[16px] leading-[22px] text-[var(--s-text-3)]">studio readiness</span>
             {o.readiness_delta_pts ? (

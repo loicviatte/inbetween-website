@@ -131,7 +131,13 @@ export function SettingsView({
       return;
     }
     setSpendError(null);
-    studioActions.saveSettings("profile");
+    studioActions.saveSettings("profile", {
+      name: form.name,
+      address: form.address,
+      city: form.city,
+      class_tags: form.tags,
+      avg_spend_per_student_gbp: form.spend === "" ? null : n,
+    });
   };
 
   return (

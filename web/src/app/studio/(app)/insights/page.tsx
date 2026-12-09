@@ -25,8 +25,8 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
           classesWithTheme: themed.length,
           studentsHelped: themed.reduce((n, c) => n + c.students, 0),
           toFollowUp: count(next.people.no_practice) + count(next.people.corrections_returning) + count(next.people.fewer_lessons),
-          bootcampEvent: comps.next_event.name,
-          bootcampCouples: comps.next_event.couples_entered,
+          bootcampEvent: comps?.next_event.name ?? "Competition",
+          bootcampCouples: comps?.next_event.couples_entered ?? 0,
           sharingCoaches: coaches.filter((c) => c.sharing === "shares_details").length,
           totalCoaches: coaches.length,
         }}

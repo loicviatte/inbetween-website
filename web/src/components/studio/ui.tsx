@@ -469,7 +469,9 @@ export function ProBadge({ className, framed, locked }: { className?: string; fr
  * Readiness as a 2 px gold line with a mark at the Behind threshold (60 %).
  * Below the threshold the line turns red.
  */
-export function ReadinessBar({ value, showStatus, compact }: { value: number; showStatus?: boolean; compact?: boolean }) {
+export function ReadinessBar({ value, showStatus, compact }: { value: number | null; showStatus?: boolean; compact?: boolean }) {
+  // No released lesson to work on yet: nothing to measure.
+  if (value === null) return <span className="s-muted text-[13px]">No lesson yet</span>;
   const status = readinessStatus(value);
   const clamped = Math.max(0, Math.min(100, value));
   return (

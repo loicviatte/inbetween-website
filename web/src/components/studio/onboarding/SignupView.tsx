@@ -1,12 +1,14 @@
 "use client";
 
-// Create a studio account (DST-SignIn). DEMO ONLY: no account is created and nothing
-// is sent; the form checks the shape of what is typed, then opens set-up step 1.
+// Create a studio account, or sign in (DST-SignIn). With Supabase configured the form
+// creates the account (role studio_owner) or opens the session, then set-up step 1 or
+// the overview. Without it (local demo) it only opens the demo's set-up.
 
 import Link from "next/link";
 import { ArrowRight, Gift, Layers, ShieldCheck } from "lucide-react";
 import { useState } from "react";
-import { showToast, studioActions } from "@/lib/studio/actions";
+import { showToast } from "@/lib/studio/actions";
+import { signInOwner, signUpOwner } from "@/lib/studio/server-actions";
 import { PRICES, STUDIO_BASE } from "@/lib/studio/constants";
 import { InfoTip } from "../controls";
 import { Button, Orb } from "../ui";
@@ -40,24 +42,44 @@ function AppleMark() {
   );
 }
 
-export function SignupView() {
+export function SignupView({ mode = "signup", live = false }: { mode?: "signup" | "signin"; live?: boolean }) {
+  const signin = mode === "signin";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const next: typeof errors = {};
     if (!/^\S+@\S+\.\S+$/.test(email)) next.email = "Enter a full email address.";
-    if (password.length < 8 || !/\d/.test(password)) next.password = "At least 8 characters, with one number.";
+    if (signin ? !password : password.length < 8 || !/\d/.test(password)) {
+      next.password = signin ? "Enter your password." : "At least 8 characters, with one number.";
+    }
     setErrors(next);
     if (Object.keys(next).length) {
       document.getElementById(next.email ? "su-email" : "su-password")?.focus();
       return;
     }
-    studioActions.createStudioAccount({ email });
-    // Full page load so the demo switches to a brand-new studio.
-    window.location.assign(`${STUDIO_BASE}/setup/studio?demo=new`);
+    if (!live) {
+      // Local demo without Supabase: full page load so the demo switches to a brand-new studio.
+      window.location.assign(signin ? `${STUDIO_BASE}?demo=free` : `${STUDIO_BASE}/setup/studio?demo=new`);
+      return;
+    }
+    setBusy(true);
+    const r = signin ? await signInOwner({ email, password }) : await signUpOwner({ email, password });
+    setBusy(false);
+    if ("demo" in r) return;
+    if (!r.ok) {
+      setErrors({ form: r.error });
+      return;
+    }
+    if (!signin && "confirm" in r && r.confirm) {
+      setSent(true);
+      return;
+    }
+    window.location.assign(signin ? STUDIO_BASE : `${STUDIO_BASE}/setup/studio`);
   };
 
   return (
@@ -68,9 +90,9 @@ export function SignupView() {
           <InfoTip>For people who run a dance studio. Coaches and students use the InBetween app.</InfoTip>
         </p>
         <h1 id="su-title" className="s-page-title mt-3">
-          Create your studio account
+          {signin ? "Sign in to your studio" : "Create your studio account"}
         </h1>
-        <p className="s-page-sub">Free to start. Next, add your studio and coaches.</p>
+        <p className="s-page-sub">{signin ? "With the email you used for InBetween." : "Free to start. Next, add your studio and coaches."}</p>
 
         <div className="mt-7 grid grid-cols-2 gap-2.5">
           <Button variant="dark" icon={<GoogleMark />} onClick={() => showToast("Demo: nothing was sent")}>
@@ -114,8 +136,8 @@ export function SignupView() {
               id="su-password"
               type="password"
               className="s-input"
-              autoComplete="off"
-              placeholder="8+ characters, one number"
+              autoComplete={signin ? "current-password" : "new-password"}
+              placeholder={signin ? "Your password" : "8+ characters, one number"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               aria-invalid={errors.password ? true : undefined}
@@ -127,16 +149,26 @@ export function SignupView() {
               </span>
             ) : null}
           </div>
-          <Button type="submit" variant="gold" className="mt-1 w-full" iconAfter={<ArrowRight size={16} aria-hidden />}>
-            Create studio account
+          {errors.form ? (
+            <p role="alert" className="s-field-error text-center">
+              {errors.form}
+            </p>
+          ) : null}
+          {sent ? (
+            <p role="status" className="text-center text-[14px] text-white">
+              Check your inbox: we sent a link to confirm {email}.
+            </p>
+          ) : null}
+          <Button type="submit" variant="gold" className="mt-1 w-full" disabled={busy || sent} iconAfter={<ArrowRight size={16} aria-hidden />}>
+            {busy ? (signin ? "Signing in…" : "Creating…") : signin ? "Sign in" : "Create studio account"}
           </Button>
-          <p className="text-center text-[12.5px] text-[var(--s-gold)]">Demo: no account is created and nothing is sent.</p>
+          {!live ? <p className="text-center text-[12.5px] text-[var(--s-gold)]">Demo: no account is created and nothing is sent.</p> : null}
         </form>
 
         <p className="mt-4 text-center text-[14px] text-[var(--s-text-2)]">
-          Already have an account?{" "}
-          <Link href={`${STUDIO_BASE}?demo=free`} className="font-semibold text-white underline underline-offset-2">
-            Sign in
+          {signin ? "New to InBetween Studio?" : "Already have an account?"}{" "}
+          <Link href={signin ? `${STUDIO_BASE}/signup` : `${STUDIO_BASE}/signin`} className="font-semibold text-white underline underline-offset-2">
+            {signin ? "Create an account" : "Sign in"}
           </Link>
         </p>
         <p className="mt-6 border-t border-white/10 pt-6 text-center text-[13px] text-[var(--s-text-2)]">

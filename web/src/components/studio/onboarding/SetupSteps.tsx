@@ -7,7 +7,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Eye, Gift, House, LayoutGrid, Lock, MapPin, Plus, Shield, Sparkles, Users, X } from "lucide-react";
 import { useState } from "react";
-import { studioActions } from "@/lib/studio/actions";
+import { run, studioActions } from "@/lib/studio/actions";
+import { createStudio } from "@/lib/studio/server-actions";
 import { PRICES, SETUP_OPTIONS, STUDIO_BASE } from "@/lib/studio/constants";
 import { dayMonth, formatMoney, studioShortName } from "@/lib/studio/format";
 import type { Studio } from "@/lib/studio/types";
@@ -43,12 +44,18 @@ export function SetupStudio() {
   const { state, set } = useSetup();
   const [errors, setErrors] = useState<{ name?: string; city?: string }>({});
 
-  const next = () => {
+  const [busy, setBusy] = useState(false);
+  const next = async () => {
     const e: typeof errors = {};
     if (!state.studioName.trim()) e.name = "Give your studio a name.";
     if (!state.city.trim()) e.city = "Add the city.";
     setErrors(e);
-    if (Object.keys(e).length) return;
+    if (Object.keys(e).length || busy) return;
+    setBusy(true);
+    // Signed in: creates the studio (the owner becomes its owner). Demo: a toast.
+    const status = await run(createStudio({ name: state.studioName.trim(), city: state.city.trim(), tags: state.styles }));
+    setBusy(false);
+    if (status === "error") return;
     router.push(`${STUDIO_BASE}/setup/coaches`);
   };
 
@@ -213,12 +220,15 @@ export function SetupCoaches({ studio }: { studio: Studio }) {
   const update = (id: string, patch: Partial<(typeof state.invites)[number]>) =>
     set({ invites: state.invites.map((i) => (i.id === id ? { ...i, ...patch } : i)) });
 
-  const send = () => {
+  const send = async () => {
     const e: Record<string, string> = {};
     for (const i of state.invites) if (i.email.trim() && !/^\S+@\S+\.\S+$/.test(i.email)) e[i.id] = "Enter a full email address.";
     setErrors(e);
     if (Object.keys(e).length) return;
-    filled.forEach((i) => studioActions.inviteCoach({ email: i.email, name: i.name }));
+    if (filled.length) {
+      const status = await studioActions.inviteCoaches(filled.map((i) => i.email));
+      if (status === "error") return;
+    }
     router.push(`${STUDIO_BASE}/setup/plan`);
   };
 
