@@ -124,10 +124,17 @@ export async function getStudio(): Promise<Studio> {
 // data: aggregate
 /** The studio's plan and trial state. */
 export async function getPlan(): Promise<PlanState> {
+  const live = await liveStudio();
+  if (live) {
+    // Billing is phase 3: the plan is set by hand on the studio (migration 20261210d).
+    const [plan, stats] = await Promise.all([
+      rpc<Omit<PlanState, "active_students">>(live, "studio_dashboard_plan", { p_studio: live.studioId }),
+      getStudentStats(),
+    ]);
+    return { ...plan, active_students: stats.total };
+  }
   if (await getLive()) {
-    // Billing is phase 3: every live studio is on Studio Free for now.
-    const stats = await getStudentStats();
-    return { tier: "studio_free", trial_ends_at: null, trial_days_left: null, active_students: stats.total };
+    return { tier: "studio_free", trial_ends_at: null, trial_days_left: null, active_students: 0 };
   }
   const scenario = await getScenario();
   return mock(scenario === "pro" ? PLAN_PRO_TRIAL : scenario === "new" ? PLAN_NEW : PLAN_FREE);
