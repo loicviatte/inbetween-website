@@ -13,7 +13,7 @@ export default function PrivacyPage() {
   return (
     <LegalLayout
       title="Privacy Policy"
-      effectiveDate="19 September 2026"
+      effectiveDate="10 December 2026"
       previousVersion="17 September 2026"
     >
       <p>
@@ -447,6 +447,21 @@ export default function PrivacyPage() {
           Erasure covers lesson audio, transcriptions, focus points, notes,
           knowledge bases, vector embeddings, derived summaries and cached model
           context. We will confirm completion in writing.
+        </li>
+        <li>
+          Lessons you take as a couple, and the focus points you share with your
+          partner, are your partner&apos;s history too. If you delete your
+          account, the couple ends as it would if you split: your account and
+          everything that is yours alone are erased, but your partner keeps
+          those shared lessons and points, which may still mention your first
+          name. If both of you delete your accounts, the couple&apos;s shared
+          data is erased as well.
+        </li>
+        <li>
+          If you add a partner who doesn&apos;t use InBetween yet, we keep only
+          their first name and their part of your shared lessons, so they can
+          join later with an invite code. When that couple ends, including when
+          you delete your account, their data is erased after 30 days.
         </li>
         <li>
           As this is a private beta, beta data may be deleted when the beta ends.
