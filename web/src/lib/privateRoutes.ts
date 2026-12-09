@@ -1,6 +1,6 @@
-// Pages opened from the app's account and parent-permission emails. Their URLs
+// Pages opened from the app's account and parent-permission emails, and partner invites. Their URLs
 // carry one-time codes, so analytics must never see them.
-export const PRIVATE_ROUTE_RE = /^\/(reset-password|auth|consent)(\/|$)/;
+export const PRIVATE_ROUTE_RE = /^\/(reset-password|auth|consent|invite)(\/|$)/;
 
 export function isPrivateUrl(url: string): boolean {
   try {
