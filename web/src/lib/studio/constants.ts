@@ -69,6 +69,28 @@ export const SUPPORT = {
 /** Groups smaller than this are merged into "Other" so nobody can be recognised. */
 export const MIN_GROUP_SIZE = 3;
 
+// ---------------------------------------------------------------- Studio Pro (names from the Pro brief)
+
+export const STUDIO_PRO_PRICE_GBP = PRICES.studio_pro_monthly;
+export const TRIAL_DAYS = PRICES.studio_pro_trial_days;
+/** The reminder email goes out this many days before the first charge. */
+export const TRIAL_REMINDER_DAYS_BEFORE = 3;
+export const PREMIUM_PER_STUDENT_GBP = PRICES.student_premium_monthly;
+export const PREMIUM_MAX_STUDENTS = PREMIUM_CALCULATOR.max;
+export const READY_MIN = READINESS.ready_min;
+export const BEHIND_MAX = READINESS.on_track_min;
+/** A class type needs this many recorded classes before it gets a theme. */
+export const MIN_CLASSES_FOR_THEME = 3;
+
+/**
+ * Competitions on Studio Free: open by default. Set to true to keep the competition
+ * alerts and "Premium revision plans" for Studio Pro (open question in the Pro brief).
+ */
+export const COMPETITIONS_EXTRAS_PRO_ONLY = false;
+
+/** Simulated "typing" delay before a demo answer appears in Ask InBetween. */
+export const ASK_DEMO_REPLY_MS = 900;
+
 export const STYLE_LABEL: Record<DanceStyle, string> = {
   latin: "Latin",
   ballroom: "Ballroom",

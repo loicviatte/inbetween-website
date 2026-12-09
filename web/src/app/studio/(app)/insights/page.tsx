@@ -8,7 +8,7 @@ import { EmptyState, PageHeader } from "@/components/studio/ui";
 import { getLive } from "@/lib/studio/live";
 import { STUDIO_BASE } from "@/lib/studio/constants";
 import { previousMonthLong } from "@/lib/studio/format";
-import { getCoaches, getCompetitions, getInsights, getPlan, getStudio } from "@/lib/studio/data";
+import { getInsights, getInsightsLockedPreview, getPlan, getStudio } from "@/lib/studio/data";
 
 // Insights: locked on Studio Free (DST-InsightsLocked), two tabs on Studio Pro.
 export default async function InsightsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
@@ -16,21 +16,19 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
   const [studio, plan] = await Promise.all([getStudio(), getPlan()]);
 
   if (plan.tier !== "studio_pro") {
-    const [next, comps, coaches] = await Promise.all([getInsights("next"), getCompetitions(), getCoaches()]);
-    const themed = next.classes.filter((c) => c.next_class !== null);
-    const count = (rows: typeof next.people.no_practice) => rows.reduce((n, r) => n + (r.kind === "named" ? 1 : r.count), 0);
+    const pv = await getInsightsLockedPreview();
     return (
       <InsightsLocked
         p={{
           studioName: studio.name,
           month: studio.month,
-          classesWithTheme: themed.length,
-          studentsHelped: themed.reduce((n, c) => n + c.students, 0),
-          toFollowUp: count(next.people.no_practice) + count(next.people.corrections_returning) + count(next.people.fewer_lessons),
-          bootcampEvent: comps?.next_event.name ?? "Competition",
-          bootcampCouples: comps?.next_event.couples_entered ?? 0,
-          sharingCoaches: coaches.filter((c) => c.sharing === "shares_details").length,
-          totalCoaches: coaches.length,
+          classesWithTheme: pv.classes_with_theme,
+          studentsHelped: pv.students_helped,
+          toFollowUp: pv.to_follow_up,
+          bootcampEvent: pv.bootcamp_event ?? "Competition",
+          bootcampCouples: pv.bootcamp_couples,
+          sharingCoaches: pv.sharing_coaches,
+          totalCoaches: pv.total_coaches,
         }}
       />
     );

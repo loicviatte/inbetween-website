@@ -42,6 +42,9 @@ import { getLive, rpc, type LiveSession } from "./live";
 import type {
   AskContext,
   Chat,
+  ChatMessage,
+  ChatSummary,
+  InsightsPreview,
   Competitions,
   Insights,
   InsightsMonth,
@@ -336,6 +339,7 @@ export async function getInsights(tab: "next" | "month"): Promise<Insights> {
  */
 export async function getCompetitions(): Promise<Competitions | null> {
   if (await getLive()) return null; // phase 3
+  if ((await getScenario()) === "new") return mock(null); // no events yet
   return mock(COMPETITIONS);
 }
 
@@ -366,4 +370,58 @@ export async function getNotificationPrefs(): Promise<NotificationPrefs> {
   }
   const studio = await getStudio();
   return mock({ ...BELLINI_NOTIFICATION_PREFS, email_to: studio.owner.email });
+}
+
+// ---------------------------------------------------------------- Studio Pro (names from the Pro brief)
+
+// data: aggregate
+/** The counts the locked Insights screen shows before the trial (no names). */
+export async function getInsightsLockedPreview(): Promise<InsightsPreview> {
+  const [next, comps, coaches] = await Promise.all([getInsights("next"), getCompetitions(), getCoaches()]);
+  const themed = next.classes.filter((c) => c.next_class !== null);
+  const count = (rows: InsightsNext["people"]["no_practice"]) => rows.reduce((n, r) => n + (r.kind === "named" ? 1 : r.count), 0);
+  return {
+    classes_with_theme: themed.length,
+    students_helped: themed.reduce((n, c) => n + c.students, 0),
+    to_follow_up: count(next.people.no_practice) + count(next.people.corrections_returning) + count(next.people.fewer_lessons),
+    bootcamp_event: comps?.next_event.name ?? null,
+    bootcamp_couples: comps?.next_event.couples_entered ?? 0,
+    sharing_coaches: coaches.filter((c) => c.sharing === "shares_details").length,
+    total_coaches: coaches.length,
+  };
+}
+
+// data: personal
+/** Insights "Next classes". The style filter is applied on screen; the argument is kept for the real query. */
+export async function getInsightsNextClasses(filter: "all" | "latin" | "ballroom" = "all"): Promise<InsightsNext> {
+  void filter;
+  return getInsights("next");
+}
+
+// data: aggregate
+/** Insights "This month" (avg_spend_gbp is null when the studio has not set it). */
+export async function getInsightsMonth(): Promise<InsightsMonth> {
+  return getInsights("month");
+}
+
+// data: aggregate
+/** The sample conversation shown on the locked Ask screen (made-up studio, "Coach A"…). */
+export async function getAskExample(): Promise<Chat> {
+  return mock(EXAMPLE_CHAT);
+}
+
+// data: personal
+/** Recent Ask InBetween conversations (title and date). */
+export async function getRecentChats(): Promise<ChatSummary[]> {
+  return mock(ASK.recent);
+}
+
+// data: personal
+/**
+ * Answer to a question in Ask InBetween. Demo: the fixture answer for a suggested question,
+ * or a fixed answer that says it is a demo. The real version calls the AI with studio totals only.
+ */
+export async function askQuestion(text: string): Promise<ChatMessage> {
+  const answer = ASK.answers[text.trim()] ?? ASK.fallback;
+  return mock({ ...answer, id: `${answer.id}-${Date.now()}` });
 }

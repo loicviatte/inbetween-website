@@ -76,21 +76,22 @@ export function CoachDetailView({
     {
       id: "student",
       header: "Student",
-      width: "19%",
       cell: (s) => (
         <span className="flex min-w-0 items-center gap-3">
           <Avatar name={s.full_name} size={36} />
-          <span className="s-cell-name s-truncate">{s.full_name}</span>
+          <span className="flex min-w-0 flex-col">
+            <span className="s-cell-name s-truncate">{s.full_name}</span>
+            <span className="s-truncate text-[12.5px] text-[var(--s-text-3)]">{s.level ?? "—"}</span>
+          </span>
         </span>
       ),
     },
-    { id: "level", header: "Level", width: "16%", muted: true, cell: (s) => <span className="s-truncate block">{s.level ?? "—"}</span> },
-    { id: "readiness", header: "Readiness", width: "27%", cell: (s) => <ReadinessBar value={s.readiness} showStatus /> },
-    { id: "lessons", header: `Lessons in ${monthLong(month).slice(0, 3)}`, width: "128px", align: "right", cell: (s) => s.lesson_count },
+    { id: "readiness", header: "Readiness", width: "250px", cell: (s) => <ReadinessBar value={s.readiness} showStatus /> },
+    { id: "lessons", header: `Lessons in ${monthLong(month).slice(0, 3)}`, width: "118px", align: "right", cell: (s) => s.lesson_count },
     {
       id: "last",
       header: "Last lesson",
-      width: "108px",
+      width: "100px",
       align: "right",
       muted: true,
       cell: (s) => (s.last_lesson_at ? dayMonth(s.last_lesson_at) : "—"),

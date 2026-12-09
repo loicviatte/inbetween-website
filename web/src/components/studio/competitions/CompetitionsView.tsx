@@ -16,13 +16,13 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { studioActions } from "@/lib/studio/actions";
-import { ALERT_DAYS_BEFORE, READINESS, STUDIO_BASE, STUDIO_GOAL_PCT, readinessStatus } from "@/lib/studio/constants";
+import { ALERT_DAYS_BEFORE, COMPETITIONS_EXTRAS_PRO_ONLY, READINESS, STUDIO_BASE, STUDIO_GOAL_PCT, readinessStatus } from "@/lib/studio/constants";
 import { dayMonth, daysUntil, firstName, monthShort } from "@/lib/studio/format";
 import type { CompetitionRow, Competitions, IsoDate } from "@/lib/studio/types";
 import { LineChart } from "../charts/LineChart";
 import { InfoTip, Select } from "../controls";
 import { DataTable, type Column, type SortState } from "../DataTable";
-import { Avatar, Button, KpiCard, MoreLink, PageHeader, ReadinessBar, StatusPill } from "../ui";
+import { Avatar, Button, KpiCard, MoreLink, PageHeader, ReadinessBar, StatusPill, ProBadge } from "../ui";
 import { FilterButton } from "../FilterButton";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -34,7 +34,9 @@ const SORTS: { value: SortKey; label: string; sort: SortState }[] = [
   { value: "coach", label: "Coach", sort: { id: "coach", dir: "asc" } },
 ];
 
-export function CompetitionsView({ data, asOf }: { data: Competitions; asOf: IsoDate }) {
+export function CompetitionsView({ data, asOf, isPro }: { data: Competitions; asOf: IsoDate; isPro: boolean }) {
+  /** Alerts and revision plans behind Pro, when the product flag says so. */
+  const extrasLocked = COMPETITIONS_EXTRAS_PRO_ONLY && !isPro;
   const [sort, setSort] = useState<SortState>(SORTS[0].sort);
   const ev = data.next_event;
   const named = data.rows.filter((r): r is Extract<CompetitionRow, { kind: "named" }> => r.kind === "named");
@@ -117,9 +119,7 @@ export function CompetitionsView({ data, asOf }: { data: Competitions; asOf: Iso
         actions={
           <>
             <FilterButton />
-            <Button variant="dark" iconAfter={<Plus size={18} aria-hidden />} onClick={() => studioActions.addCompetition({ name: "", date: "" })}>
-              Add an event
-            </Button>
+            <AddEventButton />
           </>
         }
       />
@@ -195,7 +195,10 @@ export function CompetitionsView({ data, asOf }: { data: Competitions; asOf: Iso
           pinBottom={(r) => r.kind === "private_group"}
           footer={() => (
             <div className="s-table-foot">
-              <MoreLink href={`${STUDIO_BASE}/plans`}>Premium revision plans for students</MoreLink>
+              <span className="inline-flex items-center gap-2">
+                <MoreLink href={`${STUDIO_BASE}/plans`}>Premium revision plans for students</MoreLink>
+                {extrasLocked ? <ProBadge /> : null}
+              </span>
               {behindCoaches.length ? (
                 <button type="button" className="s-link" onClick={() => behindCoaches.forEach(([id]) => studioActions.messageCoach(id))}>
                   Ask {behindCoaches.map(([, n]) => n).join(" and ")} about the couples behind <ArrowRight size={14} aria-hidden />
@@ -287,6 +290,7 @@ export function CompetitionsView({ data, asOf }: { data: Competitions; asOf: Iso
                     </span>
                     <span className="mt-0.5 inline-flex items-center gap-1.5 text-[13px] text-[var(--s-text-2)]">
                       <Clock size={13} aria-hidden /> {alertOpen ? "Alert open" : `Alert opens ${dayMonth(opens.toISOString())}`}
+                      {extrasLocked ? <ProBadge /> : null}
                     </span>
                   </span>
                 </li>
@@ -303,5 +307,14 @@ export function CompetitionsView({ data, asOf }: { data: Competitions; asOf: Iso
         </section>
       </div>
     </>
+  );
+}
+
+/** "Add an event" (demo toast). Also used by the empty state of a new studio. */
+export function AddEventButton({ variant = "dark" }: { variant?: "dark" | "gold" }) {
+  return (
+    <Button variant={variant} iconAfter={<Plus size={18} aria-hidden />} onClick={() => studioActions.addCompetition({ name: "", date: "" })}>
+      Add an event
+    </Button>
   );
 }

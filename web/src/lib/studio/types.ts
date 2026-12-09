@@ -454,3 +454,18 @@ export interface AskContext {
   sharing_coaches: string[];
   private_coaches: string[];
 }
+
+// ---------------------------------------------------------------- Studio Pro previews
+
+/** Real counts shown on the locked Insights screen (DST-InsightsLocked). Aggregate only. */
+export interface InsightsPreview {
+  classes_with_theme: number;
+  students_helped: number;
+  to_follow_up: number;
+  bootcamp_event: string | null;
+  bootcamp_couples: number;
+  sharing_coaches: number;
+  total_coaches: number;
+}
+
+export type ChatSummary = AskContext["recent"][number];

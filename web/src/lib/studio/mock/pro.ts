@@ -1,6 +1,7 @@
 // Insights, Competitions and Ask InBetween fixtures (DST-Insights*, DST-Competitions,
 // DST-AI, DST-AskLocked). Only data.ts imports this file.
 
+import { MIN_CLASSES_FOR_THEME } from "../constants";
 import type { AskContext, Chat, ChatMessage, Competitions, InsightsMonth, InsightsNext } from "../types";
 import { BELLINI_COACHES, BELLINI_STUDENTS, COACH_IDS, EVENTS, PRIVATE_ENTRIES, UK_OPEN_ENTRIES } from "./people";
 
@@ -23,7 +24,7 @@ export const INSIGHTS_NEXT: InsightsNext = {
       also_strong: { topic: "Cuban motion", students: 6 },
       students: 11,
       classes_recorded: 6,
-      classes_needed: 3,
+      classes_needed: MIN_CLASSES_FOR_THEME,
     },
     {
       id: "c1a55000-0002-4000-8000-000000000002",
@@ -34,7 +35,7 @@ export const INSIGHTS_NEXT: InsightsNext = {
       also_strong: null,
       students: 9,
       classes_recorded: 5,
-      classes_needed: 3,
+      classes_needed: MIN_CLASSES_FOR_THEME,
     },
     {
       id: "c1a55000-0003-4000-8000-000000000003",
@@ -45,7 +46,7 @@ export const INSIGHTS_NEXT: InsightsNext = {
       also_strong: null,
       students: 8,
       classes_recorded: 4,
-      classes_needed: 3,
+      classes_needed: MIN_CLASSES_FOR_THEME,
     },
     {
       id: "c1a55000-0004-4000-8000-000000000004",
@@ -56,7 +57,7 @@ export const INSIGHTS_NEXT: InsightsNext = {
       also_strong: null,
       students: 6,
       classes_recorded: 4,
-      classes_needed: 3,
+      classes_needed: MIN_CLASSES_FOR_THEME,
     },
     {
       id: "c1a55000-0005-4000-8000-000000000005",
@@ -67,7 +68,7 @@ export const INSIGHTS_NEXT: InsightsNext = {
       also_strong: null,
       students: 0,
       classes_recorded: 1,
-      classes_needed: 3,
+      classes_needed: MIN_CLASSES_FOR_THEME,
     },
   ],
   people: {

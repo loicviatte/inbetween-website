@@ -12,7 +12,8 @@ import {
   Skeleton,
   StatusPill,
 } from "@/components/studio/ui";
-import { getCoaches, getStudents, getStudio } from "@/lib/studio/data";
+import { getAskContext, getCoaches, getInsights, getStudents, getStudio } from "@/lib/studio/data";
+import { KitPro } from "./KitPro";
 import { KitCharts, KitControls, KitTable } from "./KitDemos";
 import { KIT_HEAT_CASES, KIT_HEAT_WIDTHS, KIT_LONG } from "./samples";
 import { HeatmapCard } from "@/components/studio/overview/HeatmapCard";
@@ -34,7 +35,7 @@ const SWATCHES = [
 ] as const;
 
 export default async function KitPage() {
-  const [studio, students, coaches] = await Promise.all([getStudio(), getStudents(), getCoaches()]);
+  const [studio, students, coaches, next, ask] = await Promise.all([getStudio(), getStudents(), getCoaches(), getInsights("next"), getAskContext()]);
 
   return (
     <>
@@ -90,6 +91,8 @@ export default async function KitPage() {
           ))}
         </div>
       </Card>
+
+      <KitPro classes={next.classes} answers={Object.entries(ask.answers).slice(0, 3)} />
 
       <Card title="Colour tokens">
         <div className="grid grid-cols-6 gap-4">

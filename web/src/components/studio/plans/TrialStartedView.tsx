@@ -6,24 +6,24 @@
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Check, Copy, MessageCircle, Sparkles, Users, type LucideIcon } from "lucide-react";
 import { showToast } from "@/lib/studio/actions";
-import { PRICES, STUDIO_BASE } from "@/lib/studio/constants";
+import { PRICES, STUDIO_BASE, TRIAL_REMINDER_DAYS_BEFORE } from "@/lib/studio/constants";
 import { dayMonth, firstName, formatMoney } from "@/lib/studio/format";
 import type { CoachRow, Studio } from "@/lib/studio/types";
 import { InfoTip } from "../controls";
 import { Avatar, ButtonLink, CornerArrow, Orb } from "../ui";
 import { addDays } from "./CheckoutView";
 
-function ReadyTile({ icon: Icon, title, href, children, foot }: { icon: LucideIcon; title: string; href: string; children: React.ReactNode; foot: string }) {
+export function ReadyTile({ icon: Icon, title, href, children, foot }: { icon: LucideIcon; title: string; href: string; children: React.ReactNode; foot: string }) {
   return (
     <Link href={href} className="flex min-h-[146px] flex-col gap-3 rounded-[22px] border border-white/10 bg-black/25 p-4 hover:border-white/25">
-      <span className="flex items-center gap-3">
+      <span className="flex min-h-[2lh] items-start gap-3">
         <span className="s-icon-badge">
           <Icon size={14} aria-hidden />
         </span>
-        <span className="flex-1 text-[14.5px] font-medium">{title}</span>
+        <span className="min-w-0 flex-1 text-[14.5px] font-medium">{title}</span>
         <CornerArrow />
       </span>
-      <span className="flex items-baseline gap-2">{children}</span>
+      <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 [overflow-wrap:anywhere]">{children}</span>
       <span className="mt-auto text-[13px] text-[var(--s-text-3)]">{foot}</span>
     </Link>
   );
@@ -44,7 +44,7 @@ export function TrialStartedView({
 }) {
   const start = studio.as_of;
   const end = addDays(start, PRICES.studio_pro_trial_days);
-  const reminder = addDays(end, -3);
+  const reminder = addDays(end, -TRIAL_REMINDER_DAYS_BEFORE);
   const owner = firstName(studio.owner.full_name);
   const note = `Hi all, we've started a ${PRICES.studio_pro_trial_days}-day trial of InBetween Studio Pro. It works from studio totals only: your lessons, recordings and sharing settings stay exactly as they are. ${owner}`;
 

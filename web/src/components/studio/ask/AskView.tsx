@@ -6,11 +6,12 @@
 import { Check, CircleHelp, Eye, History, Lock, MicOff, Mic, Paperclip, PenLine, Send, Sparkles, WandSparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { showToast, studioActions } from "@/lib/studio/actions";
+import { ASK_DEMO_REPLY_MS } from "@/lib/studio/constants";
 import { dayMonth, firstName } from "@/lib/studio/format";
 import type { AskContext, Chat, ChatMessage, CoachRow, IsoDate } from "@/lib/studio/types";
 import { Select } from "../controls";
 import { ExportButton } from "../ExportButton";
-import { PageHeader } from "../ui";
+import { Orb, PageHeader } from "../ui";
 import { ChatMessages } from "./ChatMessages";
 
 function SideCard({ icon: Icon, title, children, id }: { icon: typeof Eye; title: string; children: React.ReactNode; id: string }) {
@@ -34,6 +35,7 @@ export function AskView({
   ctx,
   coaches,
   monthName,
+  studioShort,
   asOf,
   initialQuestion,
   trialDaysLeft,
@@ -42,6 +44,7 @@ export function AskView({
   ctx: AskContext;
   coaches: CoachRow[];
   monthName: string;
+  studioShort: string;
   asOf: IsoDate;
   initialQuestion: string | null;
   trialDaysLeft: number | null;
@@ -52,15 +55,31 @@ export function AskView({
   const [activeChat, setActiveChat] = useState(chat.id);
   const scrollRef = useRef<HTMLDivElement>(null);
   const asked = useRef(false);
+  const [typing, setTyping] = useState(false);
+  const replyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (replyTimer.current) clearTimeout(replyTimer.current);
+  }, []);
 
+  /** Demo: the question shows at once, the fixture answer after a short "typing" pause. */
   const ask = (q: string) => {
     const question = q.trim();
-    if (!question) return;
+    if (!question || typing) return;
     studioActions.askQuestion(question);
     const answer = ctx.answers[question] ?? ctx.fallback;
     const n = Date.now();
-    setMessages((m) => [...m, { id: `q-${n}`, role: "user", text: question }, { ...answer, id: `${answer.id}-${n}` }]);
+    setMessages((m) => [...m, { id: `q-${n}`, role: "user", text: question }]);
     setDraft("");
+    setTyping(true);
+    replyTimer.current = setTimeout(() => {
+      setMessages((m) => [...m, { ...answer, id: `${answer.id}-${n}` }]);
+      setTyping(false);
+    }, ASK_DEMO_REPLY_MS);
+  };
+
+  const stopReply = () => {
+    if (replyTimer.current) clearTimeout(replyTimer.current);
+    setTyping(false);
   };
 
   // A question passed from the Overview (?q=) is asked once on arrival.
@@ -76,7 +95,7 @@ export function AskView({
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages]);
+  }, [messages, typing]);
 
   const started = new Date(chat.started_at);
   const time = `${String(started.getUTCHours()).padStart(2, "0")}:${String(started.getUTCMinutes()).padStart(2, "0")}`;
@@ -109,12 +128,13 @@ export function AskView({
               Conversation
             </h2>
             <span className="text-[13px] text-[var(--s-text-3)]">
-              {chat.example ? "Example" : `Bellini studio totals · ${monthName}`}
+              {chat.example ? "Example" : `${studioShort} studio totals · ${monthName}`}
             </span>
             <button
               type="button"
               className="s-btn s-btn--outline s-btn--sm ml-auto"
               onClick={() => {
+                stopReply();
                 setMessages([]);
                 setActiveChat("new");
               }}
@@ -134,6 +154,17 @@ export function AskView({
                   interactive
                   onRegenerate={() => showToast("Demo: the answer stays the same")}
                 />
+                {typing ? (
+                  <p className="mt-5 flex items-center gap-3 text-[13px] text-[var(--s-text-3)]">
+                    <Orb size={28} />
+                    <span className="s-typing" aria-hidden>
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                    <span className="s-sr-only">InBetween is writing an answer</span>
+                  </p>
+                ) : null}
               </>
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-2 py-16 text-center">
@@ -165,7 +196,7 @@ export function AskView({
                   }
                 }}
                 placeholder="Ask about readiness, practice, lessons or competitions…"
-                className="min-h-7 flex-1 resize-none border-0 bg-transparent text-[15px] outline-none placeholder:text-[var(--s-text-4)]"
+                className="s-ask-input min-h-7 flex-1 resize-none border-0 bg-transparent text-[15px] outline-none placeholder:text-[var(--s-text-4)]"
               />
             </label>
             <div className="flex items-center gap-2">
@@ -185,7 +216,7 @@ export function AskView({
               <button type="button" className="s-iconbtn s-iconbtn--sm s-iconbtn--flat ml-auto" aria-label="Dictate" onClick={() => showToast("Demo: voice input is not on")}>
                 <Mic size={16} aria-hidden />
               </button>
-              <button type="submit" className="s-btn s-btn--white s-btn--sm" disabled={!draft.trim()}>
+              <button type="submit" className="s-btn s-btn--white s-btn--sm" disabled={!draft.trim() || typing}>
                 Send <Send size={14} aria-hidden />
               </button>
             </div>
@@ -196,7 +227,7 @@ export function AskView({
           <SideCard icon={CircleHelp} title="Suggested questions" id="ask-sugg">
             <div className="flex flex-wrap gap-2">
               {ctx.suggestions.map((s) => (
-                <button key={s} type="button" className="s-suggest" style={{ height: 34, fontSize: 13 }} onClick={() => ask(s)}>
+                <button key={s} type="button" className="s-suggest" style={{ minHeight: 34, fontSize: 13 }} onClick={() => ask(s)}>
                   {s}
                 </button>
               ))}
@@ -250,10 +281,17 @@ export function AskView({
                     className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-left hover:bg-white/[0.05] aria-[current=true]:bg-black/30"
                     aria-current={activeChat === c.id}
                     onClick={() => {
-                      if (c.id === chat.id) {
-                        setMessages(chat.messages);
-                        setActiveChat(c.id);
-                      } else showToast("Demo: older chats are not stored");
+                      stopReply();
+                      setActiveChat(c.id);
+                      if (c.id === chat.id) setMessages(chat.messages);
+                      else {
+                        // Demo: an older chat is rebuilt from the fixture answer to its question.
+                        const answer = ctx.answers[c.title] ?? ctx.fallback;
+                        setMessages([
+                          { id: `q-${c.id}`, role: "user", text: c.title },
+                          { ...answer, id: `${answer.id}-${c.id}` },
+                        ]);
+                      }
                     }}
                   >
                     <span className="min-w-0 flex-1 truncate text-[14px]">{c.title}</span>

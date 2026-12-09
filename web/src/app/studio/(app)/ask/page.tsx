@@ -32,6 +32,7 @@ export default async function AskPage({ searchParams }: { searchParams: Promise<
       ctx={ctx}
       coaches={coaches}
       monthName={monthLong(studio.month)}
+      studioShort={studioShortName(studio.name)}
       asOf={studio.as_of}
       initialQuestion={sp.q?.slice(0, 200) ?? null}
       trialDaysLeft={plan.trial_days_left}

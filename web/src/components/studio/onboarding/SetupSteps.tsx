@@ -323,7 +323,7 @@ export function SetupCoaches({ studio }: { studio: Studio }) {
               Back
             </ButtonLink>
             <span className="flex items-center gap-4">
-              <Link href={`${STUDIO_BASE}/setup/plan`} className="text-[14px] text-[var(--s-text-2)] hover:text-white">
+              <Link href={`${STUDIO_BASE}/setup/plan`} className="-my-2 inline-flex min-h-8 items-center py-2 text-[14px] text-[var(--s-text-2)] hover:text-white">
                 Skip for now
               </Link>
               <Button variant="gold" iconAfter={<ArrowRight size={16} aria-hidden />} onClick={send}>

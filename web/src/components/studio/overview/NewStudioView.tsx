@@ -69,12 +69,12 @@ function CardHead({
       <span className="s-icon-badge">
         <Icon size={14} aria-hidden />
       </span>
-      <h2 id={id} className="s-card-title whitespace-nowrap" style={{ fontSize: 15 }}>
+      <h2 id={id} className="s-card-title min-w-0 truncate" style={{ fontSize: 15 }}>
         {title}
       </h2>
       {meta ? <span className="text-[13px] text-[var(--s-text-3)]">{meta}</span> : null}
       {info ? <InfoTip>{info}</InfoTip> : null}
-      <span className="ml-auto flex items-center gap-2">{right}</span>
+      <span className="ml-auto flex shrink-0 items-center gap-2">{right}</span>
     </div>
   );
 }

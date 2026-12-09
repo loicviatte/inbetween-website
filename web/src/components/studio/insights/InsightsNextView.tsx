@@ -29,7 +29,7 @@ function CardHead({ icon: Icon, title, info, right, id }: { icon: LucideIcon; ti
   );
 }
 
-function ClassTile({ c, max, first }: { c: ClassTheme; max: number; first: boolean }) {
+export function ClassTile({ c, max, first }: { c: ClassTheme; max: number; first: boolean }) {
   return (
     <div
       className="flex min-h-[262px] flex-col rounded-[22px] border p-4"
@@ -80,7 +80,7 @@ function ActRowView({ r }: { r: ActRow }) {
       {r.kind === "named" ? (
         <>
           <Avatar name={r.full_name} size={32} />
-          <Link href={`${STUDIO_BASE}/students/${r.student_id}`} className="text-[14.5px] font-medium hover:underline">
+          <Link href={`${STUDIO_BASE}/students/${r.student_id}`} className="-my-1.5 inline-block py-1.5 text-[14.5px] font-medium hover:underline">
             {r.full_name}
           </Link>
           <span className="text-[13.5px] text-[var(--s-text-3)]">{r.coach_name}</span>
@@ -278,6 +278,9 @@ export function InsightsNextView({ data, isoMonthPrev }: { data: InsightsNext; i
           {data.people[peopleTab].map((r) => (
             <ActRowView key={r.kind === "named" ? r.student_id : `p-${r.coach_id}`} r={r} />
           ))}
+          {data.people[peopleTab].length === 0 ? (
+            <li className="py-6 text-center text-[14px] text-[var(--s-text-3)]">Nobody to follow up here right now.</li>
+          ) : null}
         </ul>
       </section>
 
