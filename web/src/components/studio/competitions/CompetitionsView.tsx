@@ -22,7 +22,7 @@ import type { CompetitionRow, Competitions, IsoDate } from "@/lib/studio/types";
 import { LineChart } from "../charts/LineChart";
 import { InfoTip, Select } from "../controls";
 import { DataTable, type Column, type SortState } from "../DataTable";
-import { Avatar, Button, KpiCard, MoreLink, PageHeader, ReadinessBar, StatusPill, ProBadge } from "../ui";
+import { Avatar, Button, ButtonLink, KpiCard, MoreLink, PageHeader, ReadinessBar, StatusPill, ProBadge } from "../ui";
 import { FilterButton } from "../FilterButton";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -119,6 +119,9 @@ export function CompetitionsView({ data, asOf, isPro }: { data: Competitions; as
         actions={
           <>
             <FilterButton />
+            <ButtonLink href={`${STUDIO_BASE}/competitions/events`} variant="outline">
+              Events and entries
+            </ButtonLink>
             <AddEventButton />
           </>
         }
@@ -310,7 +313,7 @@ export function CompetitionsView({ data, asOf, isPro }: { data: Competitions; as
   );
 }
 
-/** "Add an event" (demo toast). Also used by the empty state of a new studio. */
+/** "Add an event": opens the events page at its form. Also used by the empty states. */
 export function AddEventButton({ variant = "dark" }: { variant?: "dark" | "gold" }) {
   return (
     <Button variant={variant} iconAfter={<Plus size={18} aria-hidden />} onClick={() => studioActions.addCompetition({ name: "", date: "" })}>

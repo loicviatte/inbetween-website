@@ -48,6 +48,8 @@ export interface Studio {
   as_of: IsoDate;
   /** Average monthly spend per student in GBP. Null when the owner has not set it. */
   avg_spend_per_student_gbp: number | null;
+  /** What a group class costs a student, for the class idea's revenue. Null when not set. */
+  group_class_price_gbp?: number | null;
 }
 
 export interface PlanState {
@@ -377,6 +379,7 @@ export interface InsightsMonth {
   /** came_back × average spend per student. Null when the average spend is not set. */
   kept_monthly_gbp: number | null;
   avg_spend_gbp: number | null;
+  /** Null until 3 students share the same correction. */
   class_idea: {
     dance: string;
     topic: string;
@@ -385,14 +388,16 @@ export interface InsightsMonth {
     weeks_running: number;
     students_in_level: number;
     students_across: number;
-    price_per_class_gbp: number;
+    /** Null when the studio has not set its group class price. */
+    price_per_class_gbp: number | null;
     classes_per_month: number;
     min_students: number;
     max_students: number;
-  };
+  } | null;
   /** Each coach vs their own 3-month average of lessons, in %. */
   capacity: { coach_id: Uuid; full_name: string; pronouns: Pronouns; private: boolean; pct: number }[];
-  bootcamp: { event: CompetitionEvent; couples: number; shared: { topic: string; couples: number }[] };
+  /** Null while the studio has no upcoming event. */
+  bootcamp: { event: CompetitionEvent; couples: number; shared: { topic: string; couples: number }[] } | null;
 }
 
 export type Insights = InsightsNext | InsightsMonth;
@@ -402,6 +407,21 @@ export type Insights = InsightsNext | InsightsMonth;
 export type CompetitionRow =
   | (CompetitionEntry & { kind: "named"; coach_id: Uuid; coach_name: string })
   | { kind: "private_group"; coach_id: Uuid; count: number };
+
+/** An event in the list that manages entries. */
+export interface CompetitionEventRow extends CompetitionEvent {
+  past: boolean;
+}
+
+/** An entry as the studio manages it (couples of coaches who share only). */
+export interface ManagedEntry {
+  id: Uuid;
+  student_a: Uuid;
+  student_b: Uuid | null;
+  couple: string;
+  category: string;
+  reached_final: boolean | null;
+}
 
 export interface Competitions {
   next_event: CompetitionEvent;

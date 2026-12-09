@@ -7,12 +7,12 @@
 //
 // LIVE vs DEMO (src/lib/studio/live.ts): a signed-in studio member gets the studio's
 // own numbers from the studio_dashboard_* functions in Supabase (inbetween-app
-// migration 20261210b), which check membership and apply each coach's choice.
-// Anyone else sees the demo. Phase 1 wires the studio, coaches, students, overview
-// and set-up; notifications, insights, competitions and Ask stay demo-only and come
-// back empty (or as the clearly-labelled example) for a live studio.
+// migrations 20261210b and 20261211a), which check membership, the plan and each
+// coach's choice. Anyone else sees the demo. Live: studio, coaches, students,
+// overview, set-up, Insights and Ask (Studio Pro) and competitions (entered by the
+// studio). Notifications stay demo-only and come back empty for a live studio.
 
-import { MOCK_LATENCY_MS, READINESS } from "./constants";
+import { ALERT_DAYS_BEFORE, MOCK_LATENCY_MS, READINESS } from "./constants";
 import {
   BELLINI,
   BELLINI_NOTIFICATIONS,
@@ -46,6 +46,8 @@ import type {
   ChatSummary,
   InsightsPreview,
   Competitions,
+  CompetitionEventRow,
+  ManagedEntry,
   Insights,
   InsightsMonth,
   InsightsNext,
@@ -115,6 +117,7 @@ export async function getStudio(): Promise<Studio> {
       ...row,
       styles: row.styles.filter((x): x is Studio["styles"][number] => (DANCE_STYLES as readonly string[]).includes(x)),
       avg_spend_per_student_gbp: row.avg_spend_per_student_gbp === null ? null : Number(row.avg_spend_per_student_gbp),
+      group_class_price_gbp: row.group_class_price_gbp == null ? null : Number(row.group_class_price_gbp),
       month,
       as_of: today,
     };
@@ -318,12 +321,27 @@ export async function getStudentStats(): Promise<StudentStats> {
 export async function getInsights(tab: "next"): Promise<InsightsNext>;
 export async function getInsights(tab: "month"): Promise<InsightsMonth>;
 export async function getInsights(tab: "next" | "month"): Promise<Insights> {
-  if (tab === "next" && (await getLive())) {
-    // Phase 2. Empty, so a live studio never sees the demo's people as its own.
+  const live = await getLive();
+  if (live) {
+    const studio = await liveStudio();
+    const plan = studio ? await getPlan() : null;
+    if (studio && plan?.tier === "studio_pro") {
+      return tab === "next"
+        ? rpc<InsightsNext>(studio, "studio_dashboard_insights_next", { p_studio: studio.studioId })
+        : rpc<InsightsMonth>(studio, "studio_dashboard_insights_month", { p_studio: studio.studioId });
+    }
+    // Studio Free (or no studio yet): nothing computed, so the locked screen never
+    // shows the demo's numbers as the studio's own.
+    if (tab === "next") {
+      return {
+        tab: "next", follow_up_days: 14, attended_sessions: 0, classes: [],
+        people: { no_practice: [], corrections_returning: [], fewer_lessons: [] },
+        returning: { styles: [], categories: [], values: [], top: null },
+      };
+    }
     return {
-      tab: "next", follow_up_days: 14, attended_sessions: 0, classes: [],
-      people: { no_practice: [], corrections_returning: [], fewer_lessons: [] },
-      returning: { styles: [], categories: [], values: [], top: null },
+      tab: "month", next_brief_on: londonDates().month, acted: 0, came_back: 0,
+      kept_monthly_gbp: null, avg_spend_gbp: null, class_idea: null, capacity: [], bootcamp: null,
     };
   }
   if (tab === "next") return mock(INSIGHTS_NEXT);
@@ -338,7 +356,14 @@ export async function getInsights(tab: "next" | "month"): Promise<Insights> {
  * a private coach's couples are counted only), finals history, upcoming events.
  */
 export async function getCompetitions(): Promise<Competitions | null> {
-  if (await getLive()) return null; // phase 3
+  const live = await liveStudio();
+  if (live) {
+    const row = await rpc<Omit<Competitions, "alert_open"> | null>(live, "studio_dashboard_competitions", { p_studio: live.studioId });
+    if (!row) return null;
+    const days = (Date.parse(row.next_event.date) - Date.parse(londonDates().today)) / 86_400_000;
+    return { ...row, alert_open: days <= ALERT_DAYS_BEFORE };
+  }
+  if (await getLive()) return null;
   if ((await getScenario()) === "new") return mock(null); // no events yet
   return mock(COMPETITIONS);
 }
@@ -349,14 +374,33 @@ export async function getCompetitions(): Promise<Competitions | null> {
  * who share). On Studio Free: a sample conversation about a made-up studio (example: true).
  */
 export async function getChat(id?: string): Promise<Chat> {
-  void id;
   const plan = await getPlan();
+  const live = await liveStudio();
+  if (live && plan.tier === "studio_pro") {
+    const empty: Chat = { id: "new", title: "New chat", started_at: new Date().toISOString(), scope: "all", messages: [], example: false };
+    if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return empty;
+    const row = await rpc<Omit<Chat, "scope" | "example"> | null>(live, "studio_ask_chat", { p_studio: live.studioId, p_chat: id });
+    return row ? { ...row, scope: "all", example: false } : empty;
+  }
   return mock(plan.tier === "studio_pro" ? CURRENT_CHAT : EXAMPLE_CHAT);
 }
 
 // data: personal
 /** Suggested questions, demo answers, recent chats and who the AI can see. */
 export async function getAskContext(): Promise<AskContext> {
+  const live = await liveStudio();
+  if (live) {
+    const [coaches, recent, plan] = await Promise.all([getCoaches(), getRecentChats(), getPlan()]);
+    return {
+      suggestions: await getAskSuggestions(),
+      // Live answers come from the studio-ask function; the locked screen keeps the example.
+      answers: plan.tier === "studio_pro" ? {} : ASK.answers,
+      fallback: ASK.fallback,
+      recent,
+      sharing_coaches: coaches.filter((c) => c.sharing === "shares_details").map((c) => c.full_name),
+      private_coaches: coaches.filter((c) => c.sharing !== "shares_details").map((c) => c.full_name),
+    };
+  }
   return mock(ASK);
 }
 
@@ -413,15 +457,48 @@ export async function getAskExample(): Promise<Chat> {
 // data: personal
 /** Recent Ask InBetween conversations (title and date). */
 export async function getRecentChats(): Promise<ChatSummary[]> {
+  const live = await liveStudio();
+  if (live) {
+    if ((await getPlan()).tier !== "studio_pro") return [];
+    return rpc<ChatSummary[]>(live, "studio_ask_recent", { p_studio: live.studioId });
+  }
   return mock(ASK.recent);
 }
 
 // data: personal
 /**
  * Answer to a question in Ask InBetween. Demo: the fixture answer for a suggested question,
- * or a fixed answer that says it is a demo. The real version calls the AI with studio totals only.
+ * or a fixed answer that says it is a demo. Live studios ask through askStudio (server-actions.ts),
+ * which calls the studio-ask function.
  */
 export async function askQuestion(text: string): Promise<ChatMessage> {
   const answer = ASK.answers[text.trim()] ?? ASK.fallback;
   return mock({ ...answer, id: `${answer.id}-${Date.now()}` });
+}
+
+// data: aggregate
+/** Every event of the studio, newest first (managing entries). Demo: the fixture events. */
+export async function getCompetitionEvents(): Promise<CompetitionEventRow[]> {
+  const live = await liveStudio();
+  if (live) return rpc<CompetitionEventRow[]>(live, "studio_dashboard_competition_events", { p_studio: live.studioId });
+  if (await getLive()) return [];
+  if ((await getScenario()) === "new") return mock([]);
+  return mock(COMPETITIONS.upcoming.map(({ entries_final, ...e }) => { void entries_final; return { ...e, past: false }; }));
+}
+
+// data: sensitive
+/** One event's entries the studio manages (couples of coaches who share; names). Null for an unknown event. */
+export async function getCompetitionEntries(eventId: string): Promise<ManagedEntry[] | null> {
+  const live = await liveStudio();
+  if (live) {
+    if (!/^[0-9a-f-]{36}$/i.test(eventId)) return null;
+    return rpc<ManagedEntry[] | null>(live, "studio_dashboard_competition_entries", { p_studio: live.studioId, p_competition: eventId });
+  }
+  if (await getLive()) return null;
+  if (eventId !== COMPETITIONS.next_event.id) return mock([]);
+  return mock(
+    COMPETITIONS.rows.flatMap((r) =>
+      r.kind === "named" ? [{ id: r.id, student_a: r.id, student_b: null, couple: r.couple, category: r.category, reached_final: null }] : [],
+    ),
+  );
 }

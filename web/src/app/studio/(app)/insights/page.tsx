@@ -3,9 +3,7 @@ import { InsightsLocked } from "@/components/studio/insights/InsightsLocked";
 import { InsightsMonthView } from "@/components/studio/insights/InsightsMonthView";
 import { InsightsNextView } from "@/components/studio/insights/InsightsNextView";
 import { ExportButton } from "@/components/studio/ExportButton";
-import { Sparkles } from "lucide-react";
-import { EmptyState, PageHeader } from "@/components/studio/ui";
-import { getLive } from "@/lib/studio/live";
+import { PageHeader } from "@/components/studio/ui";
 import { STUDIO_BASE } from "@/lib/studio/constants";
 import { previousMonthLong } from "@/lib/studio/format";
 import { getInsights, getInsightsLockedPreview, getPlan, getStudio } from "@/lib/studio/data";
@@ -30,15 +28,6 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
           sharingCoaches: pv.sharing_coaches,
           totalCoaches: pv.total_coaches,
         }}
-      />
-    );
-  }
-
-  if (await getLive()) {
-    return (
-      <ComingSoon
-        title="Insights"
-        body="Themes for your next group classes, who to follow up with and last month's brief, built from your studio's lessons. We are switching them on for real studios next."
       />
     );
   }
@@ -68,18 +57,8 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
       {tab === "next" ? (
         <InsightsNextView data={await getInsights("next")} isoMonthPrev={previousMonthLong(studio.month).slice(0, 3)} />
       ) : (
-        <InsightsMonthView data={await getInsights("month")} asOf={studio.as_of} />
+        <InsightsMonthView data={await getInsights("month")} asOf={studio.as_of} monthLabel={previousMonthLong(studio.month)} />
       )}
-    </>
-  );
-}
-
-/** Live studio on Studio Pro: this page is not wired to real data yet. */
-function ComingSoon({ title, body }: { title: string; body: string }) {
-  return (
-    <>
-      <PageHeader title={title} />
-      <EmptyState icon={<Sparkles size={18} aria-hidden />} title="Coming soon for your studio" body={body} />
     </>
   );
 }

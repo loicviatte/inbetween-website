@@ -1,6 +1,7 @@
 import { Trophy } from "lucide-react";
 import { AddEventButton, CompetitionsView } from "@/components/studio/competitions/CompetitionsView";
-import { EmptyState, PageHeader } from "@/components/studio/ui";
+import { ButtonLink, EmptyState, PageHeader } from "@/components/studio/ui";
+import { STUDIO_BASE } from "@/lib/studio/constants";
 import { getCompetitions, getDemoScenario, getPlan, getStudio } from "@/lib/studio/data";
 
 export default async function CompetitionsPage() {
@@ -20,14 +21,22 @@ export default async function CompetitionsPage() {
     );
   }
   if (!data) {
-    // Live studios: competitions are not in the database yet (phase 3).
+    // No upcoming event yet (live studio, or every event is in the past).
     return (
       <>
-        <PageHeader title="Competitions" />
+        <PageHeader
+          title="Competitions"
+          actions={
+            <ButtonLink href={`${STUDIO_BASE}/competitions/events`} variant="outline">
+              Events and entries
+            </ButtonLink>
+          }
+        />
         <EmptyState
           icon={<Trophy size={18} aria-hidden />}
-          title="Competitions are coming"
-          body="Soon you will see which couples are entered, how ready they are and what they worked on before each event."
+          title="No upcoming event"
+          body="Add the next competition your couples are entering. You will see who is ready, one focus for each couple, and a reminder before the event."
+          action={<AddEventButton variant="gold" />}
         />
       </>
     );

@@ -29,11 +29,12 @@ function CardHead({ icon: Icon, title, info, href, tag, id }: { icon: LucideIcon
   );
 }
 
-export function InsightsMonthView({ data, asOf }: { data: InsightsMonth; asOf: IsoDate }) {
+export function InsightsMonthView({ data, asOf, monthLabel }: { data: InsightsMonth; asOf: IsoDate; monthLabel: string }) {
   const d = data;
   const idea = d.class_idea;
-  const low = idea.price_per_class_gbp * idea.classes_per_month * idea.min_students;
-  const high = idea.price_per_class_gbp * idea.classes_per_month * idea.max_students;
+  const price = idea?.price_per_class_gbp ?? null;
+  const low = idea && price !== null ? price * idea.classes_per_month * idea.min_students : null;
+  const high = idea && price !== null ? price * idea.classes_per_month * idea.max_students : null;
   const busiest = [...d.capacity].filter((c) => !c.private).sort((a, b) => b.pct - a.pct)[0];
   const bp = busiest ? pronounForms(busiest.pronouns) : null;
   const spendUnset = d.kept_monthly_gbp === null;
@@ -66,10 +67,10 @@ export function InsightsMonthView({ data, asOf }: { data: InsightsMonth; asOf: I
               Class idea <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[12px] font-normal text-[var(--s-text-2)]">Model</span>
             </span>
           }
-          value={`${formatMoney(low)}–${formatMoney(high)}`}
+          value={low !== null && high !== null ? `${formatMoney(low)}–${formatMoney(high)}` : null}
           foot={
             <span className="inline-flex items-center gap-1.5">
-              a month, modelled
+              {!idea ? "No shared theme yet" : low === null ? "Add your group class price" : "a month, modelled"}
               <InfoTip>This theme came up three weeks in a row. The range is a model based on your price and the students who already work on it, not a forecast.</InfoTip>
             </span>
           }
@@ -102,7 +103,7 @@ export function InsightsMonthView({ data, asOf }: { data: InsightsMonth; asOf: I
             <span className="text-[14px] font-medium text-[var(--s-text-2)]">of {d.acted} students came back</span>
           </p>
           <span className="mt-3 flex gap-1.5" role="img" aria-label={`${d.came_back} of ${d.acted} students came back`}>
-            {Array.from({ length: d.acted }, (_, i) => (
+            {Array.from({ length: Math.min(d.acted, 24) }, (_, i) => (
               <span key={i} className="block h-1.5 w-7 rounded-full" style={{ background: i < d.came_back ? "var(--s-gold)" : "rgba(255,255,255,0.12)" }} />
             ))}
           </span>
@@ -123,31 +124,49 @@ export function InsightsMonthView({ data, asOf }: { data: InsightsMonth; asOf: I
         </section>
 
         <section className="s-card flex flex-col" id="class-idea" style={{ padding: 20 }} aria-labelledby="im-idea">
-          <CardHead id="im-idea" icon={Lightbulb} title="Open a regular class" info="This theme came up three weeks in a row. The range is a model based on your price and the students who already work on it, not a forecast." />
-          <p className="mt-4 text-[19px] font-medium">
-            {idea.dance} · {idea.topic}
-          </p>
-          <p className="text-[13px] text-[var(--s-text-3)]">
-            {STYLE_LABEL[idea.style]} · {idea.level} · {idea.weeks_running} weeks running
-          </p>
-          <p className="text-[13px] text-[var(--s-text-3)]">
-            {idea.students_in_level} in {idea.level} · {idea.students_across} across levels
-          </p>
-          <div className="mt-auto flex flex-wrap gap-2 pt-4">
-            {[
-              `${formatMoney(idea.price_per_class_gbp)} per class`,
-              `${idea.classes_per_month} classes a month`,
-              `${idea.min_students}–${idea.max_students} of ${idea.students_across} students`,
-            ].map((t) => (
-              <span key={t} className="rounded-full bg-black/35 px-3 py-1.5 text-[13px]">
-                {t}
-              </span>
-            ))}
-          </div>
+          <CardHead id="im-idea" icon={Lightbulb} title="Open a regular class" info="The correction most students are working on right now. The range is a model based on your price and the students who already work on it, not a forecast." />
+          {idea ? (
+            <>
+              <p className="mt-4 text-[19px] font-medium">
+                {idea.dance} · {idea.topic}
+              </p>
+              <p className="text-[13px] text-[var(--s-text-3)]">
+                {STYLE_LABEL[idea.style]} · {idea.weeks_running} {idea.weeks_running === 1 ? "week" : "weeks"} running
+              </p>
+              <p className="text-[13px] text-[var(--s-text-3)]">
+                {idea.students_in_level} in {idea.level} · {idea.students_across} across dances
+              </p>
+              <div className="mt-auto flex flex-wrap gap-2 pt-4">
+                {[
+                  price !== null ? `${formatMoney(price)} per class` : null,
+                  `${idea.classes_per_month} classes a month`,
+                  `${idea.min_students}–${idea.max_students} of ${idea.students_across} students`,
+                ]
+                  .filter((t): t is string => t !== null)
+                  .map((t) => (
+                    <span key={t} className="rounded-full bg-black/35 px-3 py-1.5 text-[13px]">
+                      {t}
+                    </span>
+                  ))}
+                {price === null ? (
+                  <ButtonLink href={`${STUDIO_BASE}/settings#spend`} variant="outline" size="sm" icon={<Plus size={15} aria-hidden />}>
+                    Add your group class price
+                  </ButtonLink>
+                ) : null}
+              </div>
+            </>
+          ) : (
+            <p className="mt-4 text-[14px] text-[var(--s-text-2)]">
+              No correction is shared by {MIN_GROUP_SIZE} or more students yet. The idea appears as soon as one is.
+            </p>
+          )}
         </section>
 
         <section className="s-card" id="capacity" style={{ padding: 20 }} aria-labelledby="im-cap">
-          <CardHead id="im-cap" icon={Gauge} title="Coach capacity" info="October lessons compared with each coach's own 3-month average" href={`${STUDIO_BASE}/coaches`} />
+          <CardHead id="im-cap" icon={Gauge} title="Coach capacity" info={`${monthLabel} lessons compared with each coach's own 3-month average`} href={`${STUDIO_BASE}/coaches`} />
+          {d.capacity.length === 0 ? (
+            <p className="mt-5 text-[14px] text-[var(--s-text-2)]">Appears once your coaches have three months of lessons.</p>
+          ) : null}
           <ul className="m-0 mt-5 flex list-none flex-col gap-4 p-0">
             {d.capacity.map((c) => {
               const over = c.pct >= 20;
@@ -183,23 +202,34 @@ export function InsightsMonthView({ data, asOf }: { data: InsightsMonth; asOf: I
             info="Couples entered in an upcoming event, and the corrections they share. A ready-made subject for a paid workshop."
             href={`${STUDIO_BASE}/competitions`}
           />
-          <p className="mt-4 flex items-baseline gap-2">
-            <span className="s-num text-[30px]">{d.bootcamp.couples}</span>
-            <span className="text-[14px] text-[var(--s-text-2)]">couples</span>
-          </p>
-          <p className="text-[13px] text-[var(--s-text-3)]">
-            {d.bootcamp.event.name} · {daysUntil(d.bootcamp.event.date, asOf)} days
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {d.bootcamp.shared.map((s) => (
-              <span key={s.topic} className="rounded-full bg-black/35 px-3 py-1.5 text-[13px]">
-                {s.topic} <span className="ml-1 text-[var(--s-text-3)]">{s.couples}</span>
-              </span>
-            ))}
-          </div>
-          <div className="mt-auto pt-4">
-            <MoreLink href={`${STUDIO_BASE}/competitions`}>Plan a workshop</MoreLink>
-          </div>
+          {d.bootcamp ? (
+            <>
+              <p className="mt-4 flex items-baseline gap-2">
+                <span className="s-num text-[30px]">{d.bootcamp.couples}</span>
+                <span className="text-[14px] text-[var(--s-text-2)]">{d.bootcamp.couples === 1 ? "couple" : "couples"}</span>
+              </p>
+              <p className="text-[13px] text-[var(--s-text-3)]">
+                {d.bootcamp.event.name} · {daysUntil(d.bootcamp.event.date, asOf)} days
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {d.bootcamp.shared.map((s) => (
+                  <span key={s.topic} className="rounded-full bg-black/35 px-3 py-1.5 text-[13px]">
+                    {s.topic} <span className="ml-1 text-[var(--s-text-3)]">{s.couples}</span>
+                  </span>
+                ))}
+              </div>
+              <div className="mt-auto pt-4">
+                <MoreLink href={`${STUDIO_BASE}/competitions`}>Plan a workshop</MoreLink>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="mt-4 text-[14px] text-[var(--s-text-2)]">Add your next competition and enter your couples to see the corrections they share.</p>
+              <div className="mt-auto pt-4">
+                <MoreLink href={`${STUDIO_BASE}/competitions/events#add-event`}>Add an event</MoreLink>
+              </div>
+            </>
+          )}
         </section>
       </div>
 

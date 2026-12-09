@@ -2,13 +2,19 @@
 // In the demo they only show the toast "Demo: nothing was sent".
 // To wire one, replace its body. Keep the name and the arguments.
 //
-// Wired in phase 1 (live when signed in, demo otherwise): inviteCoach, inviteCoaches,
-// revokeInvite, saveSettings("profile", values), logOut. The rest stay demo.
+// Wired (live when signed in, demo otherwise): inviteCoach, inviteCoaches, revokeInvite,
+// saveSettings("profile", values), logOut, and the competitions (add, delete, enter,
+// remove, result). The rest stay demo.
 //
 // Client side: call from event handlers. The toast is shown by <Toaster />.
 
 import { STUDIO_BASE } from "./constants";
 import {
+  addCompetition as addCompetitionAction,
+  deleteCompetition as deleteCompetitionAction,
+  enterCouple as enterCoupleAction,
+  removeEntry as removeEntryAction,
+  setEntryResult as setEntryResultAction,
   inviteCoaches as inviteCoachesAction,
   revokeInvite as revokeInviteAction,
   saveStudioProfile,
@@ -74,7 +80,19 @@ export const studioActions = {
   sendProgressRecap: (studentIds: string[]) => demo(),
   sendClassNudge: (classId: string) => demo(),
   exportReport: (view: string) => demo(),
-  addCompetition: (input: { name: string; date: string }) => demo(),
+  // Without a name and date: open the events page, where the form is.
+  addCompetition: (input: { name: string; date: string }): Promise<RunStatus> => {
+    if (!input.name.trim() || !input.date) {
+      window.location.assign(`${STUDIO_BASE}/competitions/events#add-event`);
+      return Promise.resolve("ok");
+    }
+    return run(addCompetitionAction(input), reload);
+  },
+  deleteCompetition: (eventId: string): Promise<RunStatus> => run(deleteCompetitionAction(eventId), reload),
+  enterCouple: (input: { eventId: string; studentA: string; studentB: string | null; category: string }): Promise<RunStatus> =>
+    run(enterCoupleAction(input), reload),
+  removeEntry: (entryId: string): Promise<RunStatus> => run(removeEntryAction(entryId), reload),
+  setEntryResult: (entryId: string, reachedFinal: boolean | null): Promise<RunStatus> => run(setEntryResultAction(entryId, reachedFinal)),
   askQuestion: (question: string) => demo(),
   sendSupportMessage: (input: { topic: string; message: string }) => demo(),
   startTrial: () => demo(),
