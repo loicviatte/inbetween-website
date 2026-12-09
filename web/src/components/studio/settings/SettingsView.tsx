@@ -102,6 +102,7 @@ export function SettingsView({
     city: studio.city,
     tags: studio.class_tags,
     spend: studio.avg_spend_per_student_gbp === null ? "" : String(studio.avg_spend_per_student_gbp),
+    price: studio.group_class_price_gbp == null ? "" : String(studio.group_class_price_gbp),
   };
   const [form, setForm] = useState(initial);
   const [spendError, setSpendError] = useState<string | null>(null);
@@ -130,6 +131,11 @@ export function SettingsView({
       setSpendError("Enter an amount in pounds, for example 190.");
       return;
     }
+    const p = Number(form.price);
+    if (form.price !== "" && (!Number.isFinite(p) || p <= 0 || p > 1000)) {
+      setSpendError("Enter a group class price in pounds, for example 12.");
+      return;
+    }
     setSpendError(null);
     studioActions.saveSettings("profile", {
       name: form.name,
@@ -137,6 +143,7 @@ export function SettingsView({
       city: form.city,
       class_tags: form.tags,
       avg_spend_per_student_gbp: form.spend === "" ? null : n,
+      group_class_price_gbp: form.price === "" ? null : p,
     });
   };
 
@@ -251,6 +258,20 @@ export function SettingsView({
                     </span>
                   ) : null}
                 </div>
+              </Row>
+              <Row label="Group class price" hint="What one group class costs a student. Used for the class idea in Insights." htmlFor="set-price">
+                <span className="s-input-wrap max-w-[160px]">
+                  <span className="pointer-events-none absolute left-3.5 text-[var(--s-text-3)]">£</span>
+                  <input
+                    id="set-price"
+                    inputMode="decimal"
+                    className="s-input"
+                    style={{ paddingLeft: 30 }}
+                    placeholder="Not set"
+                    value={form.price}
+                    onChange={(e) => setForm({ ...form, price: e.target.value })}
+                  />
+                </span>
               </Row>
             </div>
             <div className="flex justify-end gap-2 px-5 py-3.5">
