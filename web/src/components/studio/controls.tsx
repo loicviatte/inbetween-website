@@ -22,10 +22,34 @@ function cx(...parts: (string | false | null | undefined)[]): string {
 
 // ---------------------------------------------------------------- info tooltip
 
+/** Keeps a shown tooltip inside the scrolling column (or dialog): shifts it sideways, flips it below near the top. */
+function placeBubble(tip: HTMLElement) {
+  const bubble = tip.querySelector<HTMLElement>(".s-tip-bubble");
+  if (!bubble) return;
+  bubble.style.setProperty("--tip-shift", "0px");
+  bubble.removeAttribute("data-below");
+  const box = (tip.closest("dialog, .s-pop, .s-main") ?? document.documentElement).getBoundingClientRect();
+  const r = bubble.getBoundingClientRect();
+  if (r.width === 0) return;
+  const pad = 12;
+  const left = Math.max(box.left, 0) + pad;
+  const right = Math.min(box.right, window.innerWidth) - pad;
+  let shift = 0;
+  if (r.right > right) shift = right - r.right;
+  if (r.left + shift < left) shift = left - r.left;
+  bubble.style.setProperty("--tip-shift", `${Math.round(shift)}px`);
+  if (r.top < Math.max(box.top, 0) + pad) bubble.setAttribute("data-below", "");
+}
+
+const tipHandlers = {
+  onPointerEnter: (e: { currentTarget: HTMLElement }) => placeBubble(e.currentTarget),
+  onFocus: (e: { currentTarget: HTMLElement }) => placeBubble(e.currentTarget),
+};
+
 export function InfoTip({ children, label = "More info" }: { children: ReactNode; label?: string }) {
   const id = useId();
   return (
-    <span className="s-tip">
+    <span className="s-tip" {...tipHandlers}>
       <button type="button" className="s-tip-trigger" aria-label={label} aria-describedby={id}>
         <Info size={14} aria-hidden />
       </button>
@@ -50,7 +74,7 @@ export function TipButton({
 }) {
   const id = useId();
   return (
-    <span className="s-tip">
+    <span className="s-tip" {...tipHandlers}>
       <button type="button" className={className} aria-label={label} aria-describedby={id}>
         {icon}
       </button>

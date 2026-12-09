@@ -193,7 +193,7 @@ export function SignupView({ mode = "signup", live = false }: { mode?: "signup" 
         </h2>
         <p className="mt-4 text-[14.5px] text-[var(--s-text-2)]">Built from the corrections your coaches already give.</p>
 
-        <div className="s-block mt-8 flex items-end justify-between gap-6" style={{ padding: 20 }} role="img" aria-label="Example: studio readiness 64%, up 5 points vs last month, rising from May to October">
+        <div className="s-block mt-8 flex flex-wrap items-end justify-between gap-x-5 gap-y-4" style={{ padding: 20 }} role="img" aria-label="Example: studio readiness 64%, up 5 points vs last month, rising from May to October">
           <div>
             <p className="whitespace-nowrap text-[13px] text-[var(--s-text-2)]">Studio readiness · example</p>
             <p className="mt-2 flex items-baseline gap-1">
@@ -202,10 +202,10 @@ export function SignupView({ mode = "signup", live = false }: { mode?: "signup" 
             </p>
             <p className="text-[12.5px] text-[var(--s-text-2)]">↑ 5 pts vs last month</p>
           </div>
-          <div className="flex items-end gap-2" aria-hidden>
+          <div className="flex min-w-0 flex-1 basis-[180px] items-end justify-end gap-2" aria-hidden>
             {EXAMPLE.map((b, i) => (
-              <span key={b.m} className="flex flex-col items-center gap-1.5">
-                <span className="block w-9 rounded-md" style={{ height: b.h * 0.5, background: i === EXAMPLE.length - 1 ? "var(--s-gold)" : "rgba(255,255,255,0.22)" }} />
+              <span key={b.m} className="flex min-w-0 max-w-9 flex-1 flex-col items-center gap-1.5">
+                <span className="block w-full rounded-md" style={{ height: b.h * 0.7, background: i === EXAMPLE.length - 1 ? "var(--s-gold)" : "rgba(255,255,255,0.22)" }} />
                 <span className={i === EXAMPLE.length - 1 ? "text-[12px] font-medium text-white" : "text-[12px] text-[var(--s-text-2)]"}>{b.m}</span>
               </span>
             ))}

@@ -24,7 +24,7 @@ function SmallKpi({
   meta: React.ReactNode;
 }) {
   return (
-    <Link href={href} className="s-card flex min-h-0 flex-1 flex-col" style={{ padding: "14px 14px 16px 22px" }}>
+    <Link href={href} className="s-card flex flex-1 flex-col" style={{ padding: "14px 14px 16px 22px" }}>
       <span className="flex items-center justify-between gap-2">
         <span className="text-[15px] text-[var(--s-text-3)]">{label}</span>
         <CornerArrow />
@@ -67,7 +67,7 @@ export function OverviewView({
         actions={<OverviewActions />}
       />
 
-      <div className="grid h-[330px] gap-4" style={{ gridTemplateColumns: "minmax(0,380fr) minmax(0,284fr) minmax(0,438fr)" }}>
+      <div className="grid min-h-[330px] gap-4" style={{ gridTemplateColumns: "minmax(0,380fr) minmax(0,284fr) minmax(0,438fr)" }}>
         {/* Hero: studio readiness */}
         <Link
           href={`${STUDIO_BASE}/students`}

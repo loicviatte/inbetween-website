@@ -8,7 +8,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, CreditCard, FileText, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { studioActions } from "@/lib/studio/actions";
-import { PRICES, STUDIO_BASE } from "@/lib/studio/constants";
+import { PRICES, STUDIO_BASE, TRIAL_REMINDER_DAYS_BEFORE } from "@/lib/studio/constants";
 import { dayMonth, formatMoney } from "@/lib/studio/format";
 import type { IsoDate, Studio } from "@/lib/studio/types";
 import { InfoTip, Select, Switch } from "../controls";
@@ -72,7 +72,7 @@ function Field({
 export function CheckoutView({ studio, coaches, students }: { studio: Studio; coaches: number; students: number }) {
   const start = studio.as_of;
   const end = addDays(start, PRICES.studio_pro_trial_days);
-  const reminder = addDays(end, -3);
+  const reminder = addDays(end, -TRIAL_REMINDER_DAYS_BEFORE);
   const year = new Date(end).getUTCFullYear();
 
   const [f, setF] = useState({ card: "", expiry: "", cvc: "", name: studio.owner.full_name, email: studio.owner.email, country: "gb", vat: "" });
@@ -139,7 +139,7 @@ export function CheckoutView({ studio, coaches, students }: { studio: Studio; co
           </span>
 
           <p className="rounded-[14px] border border-dashed border-[var(--s-gold-line)] px-3.5 py-2 text-[13px] text-[var(--s-gold)]">
-            Demo: card details are not sent or stored. Any valid-looking card works.
+            Demo: no payment is taken. Card details are not sent or stored.
           </p>
 
           <Field id="co-card" label="Card number" error={errors.card}>
@@ -245,7 +245,7 @@ export function CheckoutView({ studio, coaches, students }: { studio: Studio; co
           </div>
           <div className="flex items-center gap-3 rounded-[22px] border border-dashed border-white/20 px-4 py-3">
             <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-2 text-[14px] font-medium">
+              <span className="flex flex-wrap items-center gap-x-2 text-[14px] font-medium">
                 Premium for all students
                 <InfoTip>Every active student gets the Premium app. Added to the monthly charge; turn it off any time in Plans & billing.</InfoTip>
                 <span className="font-normal text-[var(--s-text-3)]">Optional</span>

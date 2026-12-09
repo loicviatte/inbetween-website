@@ -116,7 +116,7 @@ export function AskLocked({ example, ctx, studioShort }: { example: Chat; ctx: A
             <ul className="m-0 mt-4 flex list-none flex-col items-start gap-2 p-0">
               {ctx.suggestions.map((s) => (
                 <li key={s}>
-                  <span className="s-suggest gap-2" style={{ height: 32, fontSize: 13, borderStyle: "dashed", color: "var(--s-text-2)" }}>
+                  <span className="s-suggest gap-2" style={{ minHeight: 32, fontSize: 13, borderStyle: "dashed", color: "var(--s-text-2)" }}>
                     <Lock size={12} aria-hidden /> {s}
                   </span>
                 </li>

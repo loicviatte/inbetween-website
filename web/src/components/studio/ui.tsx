@@ -14,7 +14,7 @@ import {
   Share2,
   type LucideIcon,
 } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { READINESS, READINESS_LABEL, readinessStatus } from "@/lib/studio/constants";
 import { formatNumber, initials } from "@/lib/studio/format";
 import type { ReadinessStatus, SharingMode } from "@/lib/studio/types";
@@ -234,7 +234,7 @@ export function KpiCard({
         ) : null}
       </div>
       <div className={cx("s-kpi-value", hero && "s-kpi-value--hero")}>
-        <span className="s-num">{shown}</span>
+        <span className="s-num" style={{ "--n": String(shown ?? "").length || 1 } as CSSProperties}>{shown}</span>
         {unit && value !== null ? <span className="s-unit">{unit}</span> : null}
       </div>
       {(delta && delta.value !== 0) || foot ? (

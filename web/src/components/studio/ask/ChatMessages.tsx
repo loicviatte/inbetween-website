@@ -68,7 +68,7 @@ function Block({ b }: { b: ChatBlock }) {
           {b.students.map((s) => (
             <li key={s.id} className="flex items-center gap-3">
               <Avatar name={s.full_name} size={30} />
-              <Link href={`${STUDIO_BASE}/students/${s.id}`} className="min-w-0 flex-1 truncate text-[14px] font-medium hover:underline">
+              <Link href={`${STUDIO_BASE}/students/${s.id}`} className="-my-1.5 min-w-0 flex-1 truncate py-1.5 text-[14px] font-medium hover:underline">
                 {s.full_name}
               </Link>
               <ReadinessBar value={s.readiness} compact />
@@ -169,7 +169,7 @@ export function ChatMessages({
       {messages.map((m) =>
         m.role === "user" ? (
           <li key={m.id} className="flex justify-end">
-            <p className="max-w-[80%] rounded-[22px] border border-white/10 bg-white/[0.08] px-4 py-2.5 text-[14.5px]">{m.text}</p>
+            <p className="max-w-[80%] rounded-[22px] border border-white/10 bg-white/[0.08] px-4 py-2.5 text-[14.5px] [overflow-wrap:anywhere]">{m.text}</p>
           </li>
         ) : (
           <li key={m.id} className="flex gap-3">

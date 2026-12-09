@@ -90,7 +90,7 @@ export function CoachesTable({ coaches, month, asOf }: { coaches: CoachRow[]; mo
           Behind means readiness under 60%. Every coach&apos;s totals count; names come only from coaches who share.
         </InfoTip>
       ),
-      width: "86px",
+      width: "112px",
       align: "right",
       sortValue: (c) => c.behind_count,
       cell: (c) => (

@@ -82,14 +82,17 @@ export function PlansView({ studio, plan, coaches, counts }: { studio: Studio; p
   const isPro = plan.tier === "studio_pro";
   const short = studioShortName(studio.name);
   const [students, setStudents] = useState(Math.max(PREMIUM_CALCULATOR.min, plan.active_students || counts.students));
-  const [raw, setRaw] = useState(String(students));
+  const [raw, setRaw] = useState(formatNumber(students));
+  /** Set when a typed value was brought back inside the calculator's bounds. */
+  const [clamped, setClamped] = useState<null | "min" | "max">(null);
   const [compare, setCompare] = useState(false);
   const total = students * PRICES.student_premium_monthly;
 
   const setCount = (n: number) => {
     const v = Math.max(PREMIUM_CALCULATOR.min, Math.min(PREMIUM_CALCULATOR.max, Math.round(n)));
+    setClamped(n > PREMIUM_CALCULATOR.max ? "max" : n < PREMIUM_CALCULATOR.min ? "min" : null);
     setStudents(v);
-    setRaw(String(v));
+    setRaw(formatNumber(v));
   };
 
   return (
@@ -260,18 +263,24 @@ export function PlansView({ studio, plan, coaches, counts }: { studio: Studio; p
                 value={raw}
                 aria-describedby="premium-hint"
                 onChange={(e) => {
-                  const digits = e.target.value.replace(/[^\d]/g, "").slice(0, 4);
+                  const digits = e.target.value.replace(/[^\d]/g, "").slice(0, 6);
                   setRaw(digits);
-                  if (digits) setStudents(Math.max(PREMIUM_CALCULATOR.min, Math.min(PREMIUM_CALCULATOR.max, Number(digits))));
+                  const n = Number(digits);
+                  setClamped(digits && n > PREMIUM_CALCULATOR.max ? "max" : digits && n < PREMIUM_CALCULATOR.min ? "min" : null);
+                  if (digits) setStudents(Math.max(PREMIUM_CALCULATOR.min, Math.min(PREMIUM_CALCULATOR.max, n)));
                 }}
-                onBlur={() => setCount(Number(raw) || PREMIUM_CALCULATOR.min)}
+                onBlur={() => setCount(Number(raw.replace(/[^\d]/g, "")) || PREMIUM_CALCULATOR.min)}
               />
               <button type="button" className="s-iconbtn s-iconbtn--sm" aria-label="One student more" onClick={() => setCount(students + 1)} disabled={students >= PREMIUM_CALCULATOR.max}>
                 <Plus size={15} aria-hidden />
               </button>
             </div>
-            <p id="premium-hint" className="text-center text-[12.5px] text-[var(--s-text-3)]">
-              Type any number from {PREMIUM_CALCULATOR.min} to {formatNumber(PREMIUM_CALCULATOR.max)}.
+            <p id="premium-hint" className="text-center text-[12.5px] text-[var(--s-text-3)]" aria-live="polite">
+              {clamped === "max"
+                ? `Up to ${formatNumber(PREMIUM_CALCULATOR.max)} students here. Contact us for more.`
+                : clamped === "min"
+                  ? `At least ${PREMIUM_CALCULATOR.min} student.`
+                  : `Type any number from ${PREMIUM_CALCULATOR.min} to ${formatNumber(PREMIUM_CALCULATOR.max)}.`}
             </p>
             <div className="mt-1 border-t border-white/10 pt-3">
               <p className="flex justify-between text-[13px] text-[var(--s-text-3)]">
@@ -393,7 +402,7 @@ export function PlansView({ studio, plan, coaches, counts }: { studio: Studio; p
 
       <p className="flex items-center justify-between px-1 text-[13px] text-[var(--s-text-3)]">
         Prices in GBP, billed monthly.
-        <Link href={`mailto:${SUPPORT.email}?subject=Billing`} className="inline-flex items-center gap-2 font-semibold text-white hover:underline">
+        <Link href={`mailto:${SUPPORT.email}?subject=Billing`} className="-my-2 inline-flex min-h-8 items-center gap-2 py-2 font-semibold text-white hover:underline">
           <Mail size={14} aria-hidden /> Billing questions? Contact us
         </Link>
       </p>
