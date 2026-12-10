@@ -41,7 +41,6 @@ export const waitlistForm = {
   emailLabel: "Email address",
   placeholder: "Your email",
   submit: "Join the waitlist",
-  sending: "Joining…",
   networkError: "Network error. Try again.",
   genericError: "Something went wrong. Try again.",
 };

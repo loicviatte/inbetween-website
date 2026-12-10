@@ -23,7 +23,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
    Ce niveau décidera plus tard des règles d'accès et du consentement nécessaire. Ne jamais l'omettre.
 5. **Les mocks doivent rester réalistes** : danseurs, coachs, cours Latin/Ballroom, couples, élèves mineurs, coachs avec plusieurs styles. Aucun vrai nom, aucun vrai email : utiliser `@demo.useinbetween.com`.
 6. **Pas de clé service role ni de secret côté client.** Quand le branchement arrivera, ce sera clé anon + RLS, ou une route serveur.
-7. **Le dashboard suit le design « Dome »** (validé le 9 déc. 2026) : Outfit pour tout, Michroma pour les grands chiffres seulement, tokens dans `src/app/studio/studio.css` (limités à `.studio`). Il ne touche pas au style du site marketing (Syne, `globals.css`). Seule librairie UI approuvée : `lucide-react` pour les icônes. Pas d'autre librairie UI sans demander.
+7. **Le dashboard suit le design « Dome »** (validé le 9 déc. 2026) : Outfit pour tout, Michroma pour les grands chiffres seulement, tokens dans `src/app/studio/studio.css` (limités à `.studio`). Il ne touche pas au style du site marketing (`globals.css`, `dome.css`, `home.css` ; Outfit et Michroma via `--font-sans` / `--font-num` dans `app/layout.tsx`). Seule librairie UI approuvée : `lucide-react` pour les icônes. Pas d'autre librairie UI sans demander.
 8. **Next.js 16** : lire le guide concerné dans `node_modules/next/dist/docs/` avant d'utiliser une API (voir plus haut).
 
 ## Fichier `src/lib/studio/NEEDS.md`
