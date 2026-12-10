@@ -454,6 +454,10 @@ p.v-q{margin:0}
 
 .mbr{display:inline}
 @media (max-width: 820px){.mbr{display:block}}
+/* Fix vs mockup: the invisible specs / title layers sat over the hero form and
+   swallowed clicks. They hold no controls, so let clicks through. */
+.o-glow,.o-head,.o-specs,.o-clip{pointer-events:none}
+
 /* ---- Classes for what the mockup wrote as inline styles ---- */
 .rp{display:flex;flex-direction:row;gap:4px;padding:4px;border-radius:24px;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.12)}
 .rp button{height:40px;padding:0 18px;border-radius:20px;border:none;background:transparent;color:#d6d6d6;font:inherit;font-size:15px;cursor:pointer}
@@ -486,6 +490,7 @@ p.v-q{margin:0}
 .wb-cta-h{font-weight:500;font-size:84px;line-height:1.02;letter-spacing:-2.4px}
 .cta-h .wb-formbox{margin-top:10px}
 @media (max-width:820px){
+ .rp button{height:44px} /* 44px touch target (mockup: 40) */
  .wb-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.wb-phone{zoom:0.82}
  .wb-sec{padding-top:72px;padding-bottom:72px}.wb-cta-h{font-size:52px}
  .wb-ctasec>svg{display:none}.wb-ctasec{padding-top:72px}

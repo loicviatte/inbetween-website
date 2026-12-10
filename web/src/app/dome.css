@@ -21,7 +21,8 @@
   & :focus-visible { outline: 2px solid #f0c24a; outline-offset: 3px; }
   & input, & textarea { font: inherit; color: #ffffff; }
   & input::placeholder, & textarea::placeholder { color: #9a9da5; }
-  & h1, & h2, & p { margin: 0; }
+  /* zero-specificity reset so component margins (e.g. .rk-h1) win */
+  & :where(h1, h2, p) { margin: 0; }
 
   /* Roles: the hero picker switches data-role on .wb */
   &:not([data-role="coach"]) .if-coach { display: none !important; }
@@ -154,7 +155,7 @@
   display: flex; align-items: center; font-size: 16px; color: #d6d6d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .rk-link span { overflow: hidden; text-overflow: ellipsis; }
-.rk-copy { height: 54px; padding: 0 24px; border-radius: 27px; font: inherit; font-weight: 600; font-size: 16px; white-space: nowrap; min-width: 200px; }
+.rk-copy { height: 54px; padding: 0 24px; border-radius: 27px; font: inherit; font-weight: 600; font-size: 16px; white-space: nowrap; }
 .rk-share { display: flex; flex-wrap: wrap; gap: 10px; }
 .rk-share a { height: 44px; padding: 0 18px; border-radius: 22px; display: flex; align-items: center; font-size: 15px; }
 .rk-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }

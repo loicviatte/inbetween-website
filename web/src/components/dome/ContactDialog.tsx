@@ -103,7 +103,7 @@ export function ContactDialog({ open, onClose }: { open: boolean; onClose: () =>
           <form className="ct-form" onSubmit={submit}>
             <label className="ct-field">
               {t.name}
-              <input type="text" name="name" required autoComplete="name" disabled={status === "loading"} />
+              <input type="text" name="name" required autoComplete="name" autoFocus disabled={status === "loading"} />
             </label>
             <label className="ct-field">
               {t.email}
