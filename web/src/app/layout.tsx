@@ -1,35 +1,43 @@
 import type { Metadata } from "next";
-import { Syne } from "next/font/google";
+import { Michroma, Outfit } from "next/font/google";
+import { meta } from "@/content/home";
 import { SiteAnalytics } from "@/components/SiteAnalytics";
 import "./globals.css";
 
-// Syne — variable font (weights 400–800). Regular (400) for body,
-// Bold (700) for display. Self-hosted at build time by next/font.
-const syne = Syne({
+// Dome type, one CSS variable per font so the brand font can be swapped in one line:
+// --font-sans (Outfit) for all text, --font-num (Michroma) for figures only.
+// Self-hosted at build time by next/font.
+const sans = Outfit({
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
   display: "swap",
   variable: "--font-sans",
 });
+const num = Michroma({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  variable: "--font-num",
+});
 
-const DESCRIPTION =
-  "Your coach teaches. We capture every correction. You never forget. Get personalised focus points after every lesson so you always know exactly what to train — built for Latin & Ballroom.";
+const DESCRIPTION = meta.description;
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://useinbetween.com"),
-  title: "InBetween — Join the waitlist",
+  title: meta.title,
   description: DESCRIPTION,
   icons: { icon: "/favicon-icon.png" },
   openGraph: {
     type: "website",
     siteName: "InBetween",
     url: "https://useinbetween.com",
-    title: "InBetween — Never forget what your coach told you",
+    title: meta.title,
     description: DESCRIPTION,
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "InBetween — Never forget what your coach told you",
+    title: meta.title,
     description: DESCRIPTION,
   },
 };
@@ -38,7 +46,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={syne.variable}>
+    <html lang="en" className={`${sans.variable} ${num.variable}`}>
       <body suppressHydrationWarning>
         {children}
         <SiteAnalytics />
