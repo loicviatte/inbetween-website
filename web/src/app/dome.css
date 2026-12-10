@@ -97,7 +97,7 @@
 .wb-footer { position: relative; padding: 40px 0 48px; }
 .wb-footer > .wb-wrap { display: flex; flex-direction: column; gap: 32px; }
 .wb-foot { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; }
-.wb-foot-brand { display: flex; flex-direction: column; gap: 12px; }
+.wb-foot-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .wb-foot-brand img { display: block; height: 18px; width: auto; }
 .wb-foot-tag { font-size: 15px; color: #b9b8b4; }
 .wb-foot nav { display: flex; flex-wrap: wrap; align-items: center; gap: 26px; font-size: 15px; }
