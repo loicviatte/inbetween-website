@@ -153,6 +153,32 @@ export const COMPETITIONS: Competitions = {
     { ...EVENTS.kent, entries_final: true },
     { ...EVENTS.northern, entries_final: false },
   ],
+  results: {
+    event: "Autumn Classic",
+    date: "2026-10-18",
+    rows: (
+      [
+        ["Nora P. & Callum R.", "Adult Latin", "marco", 3, 24, "Final", true],
+        ["Ava G. & Luca F.", "Adult Ballroom", "sofia", 5, 19, "Final", true],
+        ["Emma K. & Ben S.", "Junior Ballroom", "elena", 9, 31, "Semi-final", false],
+        ["Olivia F. & Max G.", "Youth Latin", "marco", 14, 28, "Quarter-final", true],
+        ["Lily A. & Harry B.", "Adult Ballroom", "sofia", 2, 19, "Final", true],
+        ["Sara C. & Daniel V.", "Junior Ballroom", "elena", 27, 31, "1st round", false],
+        ["Grace T. & Noah W.", "Adult Latin", "james", 11, 24, "Semi-final", true],
+      ] as const
+    ).map(([couple, category, coach, place, of, round, marks], i) => ({
+      id: `a07c1a55-000${i + 1}-4000-8000-00000000000${i + 1}`,
+      couple,
+      category,
+      coach_id: COACH_IDS[coach],
+      coach_name: coachName(COACH_IDS[coach]),
+      coach_private: coach === "james",
+      place,
+      of,
+      round,
+      marks_added: marks,
+    })),
+  },
 };
 
 // ---------------------------------------------------------------- Ask InBetween

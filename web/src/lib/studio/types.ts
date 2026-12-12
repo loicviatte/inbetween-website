@@ -432,6 +432,36 @@ export interface Competitions {
   /** The corrections couples worked most in the 30 days before the last event. */
   worked_most: string[];
   upcoming: (CompetitionEvent & { entries_final: boolean })[];
+  /**
+   * Results by student (CP-ST-Results): the last competition with a result, as each
+   * dancer entered it. Every student by name, also when the coach keeps lessons
+   * private. Place, round and whether marks were added; never feelings or words.
+   * Absent until the app sends competition results.
+   */
+  results?: StudentResults | null;
+}
+
+export interface StudentResult {
+  id: Uuid;
+  /** "Nora P. & Callum R." */
+  couple: string;
+  category: string;
+  coach_id: Uuid;
+  coach_name: string;
+  /** The coach keeps lessons private: the result still shows by name. */
+  coach_private: boolean;
+  /** Optional in the dancer's debrief: null when not given. */
+  place: number | null;
+  of: number | null;
+  /** "Final", "Semi-final", "Quarter-final", "1st round"… */
+  round: string;
+  marks_added: boolean;
+}
+
+export interface StudentResults {
+  event: string;
+  date: IsoDate;
+  rows: StudentResult[];
 }
 
 // ---------------------------------------------------------------- Ask InBetween

@@ -17,8 +17,8 @@ import {
 import { useState } from "react";
 import { studioActions } from "@/lib/studio/actions";
 import { ALERT_DAYS_BEFORE, COMPETITIONS_EXTRAS_PRO_ONLY, READINESS, STUDIO_BASE, STUDIO_GOAL_PCT, readinessStatus } from "@/lib/studio/constants";
-import { dayMonth, daysUntil, firstName, monthShort } from "@/lib/studio/format";
-import type { CompetitionRow, Competitions, IsoDate } from "@/lib/studio/types";
+import { dayMonth, daysUntil, firstName, monthShort, ordinal, weekdayDayMonth } from "@/lib/studio/format";
+import type { CompetitionRow, Competitions, IsoDate, StudentResult, StudentResults } from "@/lib/studio/types";
 import { LineChart } from "../charts/LineChart";
 import { InfoTip, Select } from "../controls";
 import { DataTable, type Column, type SortState } from "../DataTable";
@@ -212,6 +212,8 @@ export function CompetitionsView({ data, asOf, isPro }: { data: Competitions; as
         />
       </section>
 
+      {data.results?.rows.length ? <ResultsByStudent results={data.results} /> : null}
+
       <div className="grid gap-4" style={{ gridTemplateColumns: "minmax(0,2fr) minmax(320px,1fr)" }}>
         <section className="s-card flex flex-col" id="finals" style={{ padding: 20 }} aria-labelledby="cp-finals">
           <div className="flex flex-wrap items-center gap-3">
@@ -310,6 +312,121 @@ export function CompetitionsView({ data, asOf, isPro }: { data: Competitions; as
         </section>
       </div>
     </>
+  );
+}
+
+// ---------------------------------------------------------------- results by student
+
+type ResultSortKey = "entered" | "place" | "couple" | "coach";
+const RESULT_SORTS: { value: ResultSortKey; label: string; sort: SortState | null }[] = [
+  { value: "entered", label: "As entered", sort: null },
+  { value: "place", label: "Place", sort: { id: "place", dir: "asc" } },
+  { value: "couple", label: "Couple", sort: { id: "couple", dir: "asc" } },
+  { value: "coach", label: "Coach", sort: { id: "coach", dir: "asc" } },
+];
+
+/**
+ * Results by student (CP-ST-Results): the last competition with a result, every
+ * student by name (also when the coach keeps lessons private). Place, round, and
+ * whether judges' marks were added; a dancer's feelings and words never reach the studio.
+ */
+function ResultsByStudent({ results }: { results: StudentResults }) {
+  const [sort, setSort] = useState<SortState | null>(null);
+  const columns: Column<StudentResult>[] = [
+    {
+      id: "couple",
+      header: "Couple",
+      width: "32%",
+      sortValue: (r) => r.couple,
+      cell: (r) => (
+        <span className="flex min-w-0 items-center gap-3.5">
+          <Avatar name={r.couple.split(" & ")[0]} size={40} />
+          <span className="flex min-w-0 flex-col">
+            <span className="s-cell-name s-truncate">{r.couple}</span>
+            <span className="s-cell-sub s-truncate">{r.category}</span>
+          </span>
+        </span>
+      ),
+    },
+    {
+      id: "coach",
+      header: "Coach",
+      width: "19%",
+      muted: true,
+      sortValue: (r) => r.coach_name,
+      cell: (r) => (
+        <span className="s-truncate block">
+          {firstName(r.coach_name)}
+          {r.coach_private ? " · private" : ""}
+        </span>
+      ),
+    },
+    {
+      id: "place",
+      header: "Place and round",
+      width: "31%",
+      sortValue: (r) => r.place,
+      cell: (r) => (
+        <span className="inline-flex flex-wrap items-baseline gap-x-2.5">
+          {r.place ? <span className="text-[14.5px] font-semibold text-white">{ordinal(r.place)}</span> : null}
+          {r.place && r.of ? <span className="text-[13px] text-[var(--s-text-3)]">of {r.of}</span> : null}
+          <span className="text-[14px] text-[var(--s-text-2)]">{r.round}</span>
+        </span>
+      ),
+    },
+    {
+      id: "marks",
+      header: "Judges\u2019 marks",
+      width: "18%",
+      cell: (r) =>
+        r.marks_added ? (
+          <span className="inline-flex items-center gap-1.5 font-medium text-white">
+            Marks added <ArrowRight size={14} aria-hidden />
+          </span>
+        ) : (
+          <span className="text-[var(--s-text-2)]">Not added yet</span>
+        ),
+    },
+  ];
+  return (
+    <section className="s-card" id="results" style={{ padding: "20px 24px 16px" }} aria-labelledby="cp-results">
+      <div className="mb-2 flex flex-wrap items-center gap-3">
+        <span className="s-icon-badge">
+          <Users size={14} aria-hidden />
+        </span>
+        <h2 id="cp-results" className="s-card-title" style={{ fontSize: 16 }}>
+          Results by student
+        </h2>
+        <span className="text-[13px] text-[var(--s-text-3)]">
+          {results.event} · {weekdayDayMonth(results.date)} · place, round reached and marks, as each dancer entered them
+        </span>
+        <span className="ml-auto flex items-center gap-2">
+          <Select
+            label="Sort by"
+            variant="pill"
+            align="end"
+            icon={<ArrowDownUp size={15} aria-hidden />}
+            value={RESULT_SORTS.find((s) => s.sort?.id === sort?.id && s.sort?.dir === sort?.dir)?.value ?? "entered"}
+            onChange={(v) => setSort(RESULT_SORTS.find((s) => s.value === v)!.sort)}
+            options={RESULT_SORTS.map((s) => ({ value: s.value, label: `Sort by: ${s.label}` }))}
+          />
+        </span>
+      </div>
+      <DataTable
+        caption={`Results by student at the ${results.event}`}
+        columns={columns}
+        rows={results.rows}
+        rowKey={(r) => r.id}
+        sort={sort}
+        onSortChange={setSort}
+        footer={() => (
+          <div className="s-table-foot">
+            <span>Competition results are shown by name for every student, also when the coach keeps lessons private. Dancers cannot hide a result.</span>
+            <MoreLink href={`${STUDIO_BASE}/competitions/events`}>Earlier competitions</MoreLink>
+          </div>
+        )}
+      />
+    </section>
   );
 }
 

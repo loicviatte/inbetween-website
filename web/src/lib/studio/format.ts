@@ -143,3 +143,16 @@ export function studioShortName(name: string): string {
   const first = words[0]?.toLowerCase() === "the" && words.length > 1 ? words[1] : words[0];
   return first ?? name;
 }
+
+/** 1 → "1st", 2 → "2nd", 11 → "11th", 22 → "22nd". */
+export function ordinal(n: number): string {
+  const t = n % 100;
+  if (t >= 11 && t <= 13) return `${n}th`;
+  return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+}
+
+/** "Sat 18 Oct" (UTC date). */
+export function weekdayDayMonth(iso: string): string {
+  const d = new Date(iso);
+  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).replace(",", "");
+}
