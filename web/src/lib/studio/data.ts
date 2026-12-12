@@ -358,14 +358,40 @@ export async function getInsights(tab: "next" | "month"): Promise<Insights> {
 export async function getCompetitions(): Promise<Competitions | null> {
   const live = await liveStudio();
   if (live) {
-    const row = await rpc<Omit<Competitions, "alert_open"> | null>(live, "studio_dashboard_competitions", { p_studio: live.studioId });
+    const [row, results] = await Promise.all([
+      rpc<Omit<Competitions, "alert_open"> | null>(live, "studio_dashboard_competitions", { p_studio: live.studioId }),
+      // Results by student (app migration 20261212a): null until a dancer enters a result.
+      rpc<Competitions["results"]>(live, "studio_dashboard_competition_results", { p_studio: live.studioId }).catch(() => null),
+    ]);
     if (!row) return null;
     const days = (Date.parse(row.next_event.date) - Date.parse(londonDates().today)) / 86_400_000;
-    return { ...row, alert_open: days <= ALERT_DAYS_BEFORE };
+    return { ...row, alert_open: days <= ALERT_DAYS_BEFORE, results: normaliseResults(results) };
   }
   if (await getLive()) return null;
   if ((await getScenario()) === "new") return mock(null); // no events yet
   return mock(COMPETITIONS);
+}
+
+/** The RPC's rows → the card's shape (couple name, category, coach first name). */
+function normaliseResults(r: Competitions["results"] | undefined): Competitions["results"] {
+  if (!r || !Array.isArray(r.rows) || r.rows.length === 0) return null;
+  const rounds: Record<string, string> = {
+    round_1: "1st round", round_2: "2nd round", round_3: "3rd round", round_4: "4th round", round_5: "5th round",
+    quarter_final: "Quarter-final", semi_final: "Semi-final", final: "Final", did_not_dance: "Did not dance",
+  };
+  return {
+    event: r.event,
+    date: r.date,
+    rows: r.rows.map((row) => {
+      const raw = row as unknown as Record<string, unknown>;
+      return {
+        ...row,
+        couple: (raw.couple as string) ?? (raw.name as string) ?? "",
+        round: rounds[row.round] ?? row.round,
+        place: row.place == null ? null : Math.floor(Number(row.place)),
+      };
+    }),
+  };
 }
 
 // data: personal
