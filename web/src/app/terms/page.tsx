@@ -13,8 +13,9 @@ export default function TermsPage() {
   return (
     <LegalLayout
       title="Terms of Service"
-      effectiveDate="19 September 2026"
-      previousVersion="17 September 2026"
+      effectiveDate="12 December 2026"
+      previousVersion="25 September 2026"
+      previousVersionHref="/terms/2026-09-25"
     >
       <p>
         These Terms of Service ("Terms") govern your access to and use of the
@@ -372,12 +373,15 @@ export default function TermsPage() {
         context. We will confirm completion in writing.
       </p>
       <p>
-        <strong>Automatic deletion of audio.</strong> Lesson audio and voice notes
-        are automatically deleted 180 days after the lesson, whether or not your
-        account remains active. They are removed from production systems on that
-        date and from backups within 90 days afterwards. Transcriptions, focus
-        points, notes and your knowledge base are not affected by this and remain
-        available until you delete them or close your account.
+        <strong>Automatic deletion of audio.</strong> Lesson audio and lesson
+        voice notes are automatically deleted 180 days after the lesson, whether
+        or not your account remains active. They are removed from production
+        systems on that date and from backups within 90 days afterwards.
+        Transcriptions, focus points, notes and your knowledge base are not
+        affected by this and remain available until you delete them or close your
+        account. Competition voice notes and result documents are not subject to
+        this automatic deletion: they are kept while your account exists and are
+        deleted with it.
       </p>
       <p>
         <strong>Notice before automatic deletion.</strong> We will notify you at

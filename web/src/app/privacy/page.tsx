@@ -13,8 +13,9 @@ export default function PrivacyPage() {
   return (
     <LegalLayout
       title="Privacy Policy"
-      effectiveDate="19 September 2026"
-      previousVersion="17 September 2026"
+      effectiveDate="12 December 2026"
+      previousVersion="19 September 2026"
+      previousVersionHref="/privacy/2026-09-19"
     >
       <p>
         This Privacy Policy explains how{" "}
@@ -106,6 +107,18 @@ export default function PrivacyPage() {
           metaphors and vocabulary identified in their lessons.
         </li>
       </ul>
+      <p>
+        <strong>Competitions.</strong> If you use competitions, we keep the
+        competitions you (or your coach or dance partner) add: name, venue, dates
+        and categories (style, level, age group, solo or couple). After each
+        category, we keep the round you reached, your place if you give it, and
+        whether you withdrew. Separately, we keep how it felt, your own words and
+        any voice note. If you send us the official results (a link or a PDF), we
+        keep your detailed marks: your couple number, the number of couples, each
+        judge's marks per dance, and the judges' names as published by the
+        competition. We also keep the preparation plans your coach accepts, and
+        the lesson ideas drawn from your marks.
+      </p>
       <h3>Health-related information captured in lessons</h3>
       <p>
         Lessons are conversations, and they may include references to injuries,
@@ -164,8 +177,45 @@ export default function PrivacyPage() {
             </tr>
             <tr>
               <td>
+                Showing your competitions, debriefs, plans and progress
+              </td>
+              <td>Performance of a contract (Art. 6(1)(b))</td>
+            </tr>
+            <tr>
+              <td>
+                Sharing your competitions, places, rounds and marks with your
+                coach, your dance partner (if they have an account), your studio
+                (by name, including when your coach keeps lessons private) and,
+                for a child, their parent or guardian
+              </td>
+              <td>
+                Our legitimate interests, and those of your coach and studio, in
+                following competition results (Art. 6(1)(f)). These results are
+                usually public already. You cannot hide a result from them, but
+                you can delete a competition at any time.
+              </td>
+            </tr>
+            <tr>
+              <td>How a competition felt, your words and voice notes</td>
+              <td>
+                Performance of a contract. Where they reveal health information
+                (for example an injury), explicit consent (Art. 9(2)(a)), given
+                when you agree to health data. Only you, your coach and, for a
+                child, their parent or guardian can read them. Never your partner
+                or your studio.
+              </td>
+            </tr>
+            <tr>
+              <td>Judges' names from published results</td>
+              <td>
+                Our legitimate interests (Art. 6(1)(f)). Shown to your coach only.
+              </td>
+            </tr>
+            <tr>
+              <td>
                 Process references to injuries, pain or physical limitations
-                captured in lesson content
+                captured in lesson content or in the words and voice notes of a
+                competition debrief
               </td>
               <td>Explicit consent (Art. 9(2)(a)), alongside Art. 6(1)(b)</td>
             </tr>
@@ -217,14 +267,16 @@ export default function PrivacyPage() {
       </p>
       <p>
         <strong>Health data.</strong> We process references to injuries, pain or
-        physical limitations only as part of lesson content, on the basis of
+        physical limitations only as part of lesson content and the words and
+        voice notes of a competition debrief, on the basis of
         explicit consent. That consent is given by the account holder when the
         account is created, separately and by an unticked box, and can be
         withdrawn at any time in settings. We do not use this information for any
         other purpose, and we do not share it beyond the processors listed in
         section 6. Because we cannot separate these references from the rest of a
         conversation, withdrawing consent means that lessons will no longer be
-        recorded for that person.
+        recorded for that person, and that competition debriefs will no longer
+        offer words or voice notes (the round, place and how it felt remain).
       </p>
 
       <h2>4. Audio recordings — who is responsible for what</h2>
@@ -274,6 +326,14 @@ export default function PrivacyPage() {
         That process never includes the text of lesson content, and no output
         delivered to one coach's students is generated from another coach's
         material.
+      </p>
+      <p>
+        When you send results, Anthropic (our AI processor, section 6) reads the
+        page or PDF to find your lines. Nothing is saved until you confirm which
+        line is yours. AI also suggests a preparation plan to your coach, made
+        from your existing focus points, and suggests lesson ideas from your
+        marks. A coach always decides: a plan never starts without the coach's
+        agreement.
       </p>
       <p>
         AI-generated transcriptions, summaries and answers can contain mistakes
@@ -438,6 +498,21 @@ export default function PrivacyPage() {
           We keep your account and content for as long as your account is active.
         </li>
         <li>
+          Lesson audio and lesson voice notes are an exception: they are automatically
+          deleted 180 days after the lesson, whether or not your account remains
+          active. They are removed from production systems on that date and from
+          backups within 90 days afterwards. We notify you at least 14 days
+          before, so you can export them first. Transcriptions, focus points,
+          notes and your knowledge base are not affected and remain until you
+          delete them or close your account.
+        </li>
+        <li>
+          Competition data, competition voice notes and result documents are not
+          subject to that 180-day deletion: they are kept while your account
+          exists, and are deleted with it. Deleting a competition removes it for
+          you and your partner.
+        </li>
+        <li>
           If you delete your account, or ask us to delete specific content, we
           permanently erase it from production systems within 30 days and from
           backups within 90 days, except where we must keep certain information
@@ -479,8 +554,9 @@ export default function PrivacyPage() {
       <p>
         Anyone under 18 takes part through a student profile managed by their
         parent or guardian, who holds the account, accepts our Terms, and
-        exercises all data protection rights on their behalf. Children do not
-        hold accounts and do not log in.
+        exercises all data protection rights on their behalf. The parent or
+        guardian may pair the child's own phone, so the child can use the app;
+        the parent keeps control of the account.
       </p>
       <p>
         A parent or guardian sees the focus points generated for their child.
@@ -489,9 +565,17 @@ export default function PrivacyPage() {
         right of access (section 8).
       </p>
       <p>
+        For a child, the parent or guardian also sees their competitions,
+        results, feelings and words, and the child is told so on the debrief
+        screen. This changes when a student aged 16 or 17 has their own account,
+        as described below.
+      </p>
+      <p>
         A student aged 16 or 17 may ask us to convert their profile into their
         own account. We notify their parent or guardian before doing so, and the
-        parent or guardian then retains visibility of focus points only. When a
+        parent or guardian then retains visibility of focus points and of
+        competition places and rounds only; they no longer see how a competition
+        felt, the student's words or voice notes. When a
         student reaches 18, their profile becomes their own account and parental
         access ends.
       </p>

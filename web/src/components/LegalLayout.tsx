@@ -5,6 +5,8 @@ type LegalLayoutProps = {
   title: string;
   effectiveDate: string;
   previousVersion?: string;
+  previousVersionHref?: string;
+  supersededBy?: { label: string; href: string };
   children: React.ReactNode;
 };
 
@@ -12,6 +14,8 @@ export function LegalLayout({
   title,
   effectiveDate,
   previousVersion,
+  previousVersionHref,
+  supersededBy,
   children,
 }: LegalLayoutProps) {
   return (
@@ -37,7 +41,22 @@ export function LegalLayout({
           <h1 className="legal-title">{title}</h1>
           <p className="legal-effective">Effective date: {effectiveDate}</p>
           {previousVersion ? (
-            <p className="legal-previous">Previous version: {previousVersion}</p>
+            <p className="legal-previous">
+              Previous version:{" "}
+              {previousVersionHref ? (
+                <Link href={previousVersionHref}>{previousVersion}</Link>
+              ) : (
+                previousVersion
+              )}
+            </p>
+          ) : null}
+          {supersededBy ? (
+            <div className="legal-note legal-superseded">
+              <p>
+                This version is no longer in effect. See{" "}
+                <Link href={supersededBy.href}>{supersededBy.label}</Link>.
+              </p>
+            </div>
           ) : null}
           <div className="divider" />
           {children}
@@ -150,6 +169,13 @@ export function LegalLayout({
           font-weight: 400;
           color: rgba(247, 246, 243, 0.4);
           margin: 6px 0 0;
+        }
+        .legal .legal-previous a {
+          color: inherit;
+          border-bottom-color: rgba(247, 246, 243, 0.25);
+        }
+        .legal .legal-superseded {
+          margin: 20px 0 0;
         }
 
         .divider {
